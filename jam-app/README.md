@@ -70,6 +70,9 @@ Pour qu'un ami puisse être hôte avec son propre compte Premium, ajoute-le dans
 - L'historique note ce qu'on entend vraiment, playlist de l'hôte comprise (300 morceaux au plus).
   Après 6 h sans morceau demandé, la fête est finie : la musique de l'hôte n'est plus notée. L'historique
   disparaît avec la session.
+- Les stats sont calculées par le navigateur à partir de l'historique (`src/stats.js`), et disparaissent
+  avec lui. Spotify ne donne plus les genres aux petites apps : la page les demande à Wikidata, seulement
+  quand on ouvre les stats, et `src/genres.js` range les centaines de sous-genres par grandes familles.
 - Chaque session est un « Durable Object » : un mini-serveur avec ses données sauvegardées, qui se
   réveille tout seul pour surveiller le lecteur. Elle disparaît quand l'hôte la termine, quand il en
   crée une autre, ou 12 h après sa dernière visite

@@ -12,7 +12,7 @@ const tab = ref('next')
   <v-card>
     <v-tabs v-model="tab" grow color="primary" height="56">
       <v-tab value="next">À suivre <span class="count">{{ state.queue.length + (state.upNext ? 1 : 0) }}</span></v-tab>
-      <v-tab value="past">Déjà passés <span class="count">{{ state.history.count }}</span></v-tab>
+      <v-tab value="past">Historique <span class="count">{{ state.history.count }}</span></v-tab>
     </v-tabs>
     <v-divider />
     <v-tabs-window v-model="tab" :touch="false">

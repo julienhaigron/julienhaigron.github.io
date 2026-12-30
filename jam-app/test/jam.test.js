@@ -235,12 +235,29 @@ test('passer un morceau le range dans l’historique tout de suite', async () =>
   assert.deepEqual(past('bob'), [['a', 'Ana']])
 })
 
+test('l’historique retient les votes reçus et la durée vraiment entendue', async () => {
+  const heard = () => jam.publicHistory('ana').map(e => [e.track.name, e.votes, Math.round(e.playedMs / 10_000) * 10]).reverse()
+  await jam.addTrack('ana', 't:a')
+  await run(5000)
+  await jam.addTrack('ana', 't:b')
+  await jam.addTrack('bob', 't:c')
+  for (const who of ['ana', 'bob']) jam.toggleVote(who, session.queue.find(i => i.track.name === 'c').id)
+  await run(215_000) // c, le plus voté, est envoyé à Spotify et enchaîne
+  assert.deepEqual(now(), ['c', 'Bob'])
+  jam.toggleVote('bob', session.queue.find(i => i.track.name === 'b').id)
+  await jam.skip(HOST) // rien n'est encore envoyé : b est lancé directement
+  await run(30_000)
+  assert.deepEqual(heard(), [['a', 0, 200], ['c', 2, 20]])
+  await run(200_000)
+  assert.deepEqual(heard(), [['a', 0, 200], ['c', 2, 20], ['b', 1, 200]])
+})
+
 test('l’historique ne grossit pas sans fin, et une ancienne session sans historique s’ouvre', async () => {
   delete session.history
   jam = new Jam(session, jam)
   assert.deepEqual(jam.publicHistory('ana'), [])
   for (let i = 0; i < 320; i++) {
-    jam.recordTrack({ track: { ...track(`m${i}`) }, progressMs: 0 }, null, false)
+    jam.recordTrack({ track: { ...track(`m${i}`) }, progressMs: 0 }, { addedBy: null, votes: 0 }, false)
   }
   assert.equal(session.history.length, 300)
   assert.equal(jam.publicHistory('ana')[0].track.name, 'm319')

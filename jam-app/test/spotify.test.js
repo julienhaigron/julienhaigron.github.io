@@ -69,7 +69,7 @@ test('lecteur : aucun appareil (réponse vide), morceau, podcast', async () => {
     type: 'track',
     uri: 'spotify:track:1',
     name: 'Titre',
-    artists: [{ name: 'A' }, { name: 'B' }],
+    artists: [{ id: 'id-a', name: 'A' }, { id: 'id-b', name: 'B, le groupe' }],
     album: { name: 'Album', images: [{ url: 'grande', width: 640 }, { url: 'moyenne', width: 300 }] },
     duration_ms: 1000,
   }
@@ -78,7 +78,8 @@ test('lecteur : aucun appareil (réponse vide), morceau, podcast', async () => {
   assert.deepEqual(playing.track, {
     uri: 'spotify:track:1',
     name: 'Titre',
-    artists: 'A, B',
+    artists: 'A, B, le groupe',
+    artistList: [{ id: 'id-a', name: 'A' }, { id: 'id-b', name: 'B, le groupe' }],
     album: 'Album',
     image: 'moyenne',
     durationMs: 1000,

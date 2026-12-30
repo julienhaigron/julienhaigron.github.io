@@ -1,5 +1,6 @@
 import {
   mdiAccountGroupOutline,
+  mdiChartBar,
   mdiCheck,
   mdiClose,
   mdiContentCopy,
@@ -45,6 +46,7 @@ export const icons = {
     add: mdiPlus,
     qrcode: mdiQrcode,
     skipNext: mdiSkipNext,
+    stats: mdiChartBar,
     timer: mdiTimerOutline,
     voted: mdiThumbUp,
     vote: mdiThumbUpOutline,

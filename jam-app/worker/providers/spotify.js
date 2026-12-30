@@ -10,6 +10,8 @@ function toTrack(t) {
     uri: t.uri,
     name: t.name,
     artists: t.artists.map(a => a.name).join(', '),
+    // Un par un, pour les statistiques : un nom peut contenir une virgule (« Earth, Wind & Fire »).
+    artistList: t.artists.map(a => ({ id: a.id ?? null, name: a.name })),
     album: t.album?.name ?? '',
     image: (images.find(i => i.width <= 300) ?? images[0])?.url ?? null,
     durationMs: t.duration_ms,

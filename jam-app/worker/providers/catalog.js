@@ -1,7 +1,41 @@
-// Petit catalogue pour le mode démo.
+// Petit catalogue pour le mode démo. Les artistes ont leur vrai identifiant Spotify : les
+// statistiques s'en servent pour trouver leurs genres.
+const ARTISTS = {
+  'Daft Punk': '4tZwfgrHOc3mvqYlEYSvVi',
+  'Pharrell Williams': '2RdwBSPQiwcmiDo9kixcl8',
+  'Nile Rodgers': '3yDIp0kaq9EFKe07X1X2rz',
+  Justice: '1gR0gsQYfi6joyO1dlp76N',
+  Stromae: '5j4HeCoUlzhfWtjAfM1acR',
+  Indochine: '7knmbOGe07k85GmK50vACB',
+  Téléphone: '3fQq9bb2ZKNv24V1A4vwBK',
+  Angèle: '3QVolfxko2UyCOtexhVTli',
+  'Aya Nakamura': '7IlRNXHjoOCgEAWN5qYksg',
+  Zaz: '1mbgj8ERPs8lWi7t5cYrdy',
+  'Claude François': '0P2p1bqVyP2EgqubwjTBUJ',
+  'Joe Dassin': '64LCTpIu9Iji2EPaxxPpxF',
+  Gala: '3OqTvcWgb0xaainosGVvuZ',
+  'Bob Sinclar': '5YFS41yoX0YuFY39fq21oN',
+  'Magic System': '6MvRVq0CtpQQlwnIiszV8F',
+  Phoenix: '1xU878Z1QtBldR7ru9owdU',
+  Queen: '1dfeR4HaWDbWqFHLkxsg1d',
+  ABBA: '0LcJLqbBmaGUft1e9Mm8HV',
+  'Michael Jackson': '3fMbdgg4jU18AjLCKBhRSm',
+  'Earth, Wind & Fire': '4QQgXkCYTt3BlENzhyNETg',
+  Toto: '0PFtn5NtBbbUNbU9EAmIWF',
+  'The Killers': '0C0XlULifJtAgn6ZNCW2eu',
+  Nirvana: '6olE6TJLqED3rqDCT0FyPh',
+  Survivor: '26bcq2nyj5GB7uRr558iQg',
+  'Rick Astley': '0gxyHStUsqpMadRV0Di1Qt',
+  'The Weeknd': '1Xyo4u8uXC1ZmMpatF05PJ',
+  'Dua Lipa': '6M2wZ9GZgrQXHCFfjv46we',
+  Avicii: '1vCWHaC5f2uS3yhpwWbIA6',
+  'David Guetta': '1Cs0zKBU1kc0i8ypK3B9ai',
+  Sia: '5WUlDfRSoLAfcVSX1WnrxN',
+}
+
 const TRACKS = [
   ['One More Time', 'Daft Punk'],
-  ['Get Lucky', 'Daft Punk, Pharrell Williams, Nile Rodgers'],
+  ['Get Lucky', 'Daft Punk', 'Pharrell Williams', 'Nile Rodgers'],
   ['D.A.N.C.E.', 'Justice'],
   ['Alors on danse', 'Stromae'],
   ['Papaoutai', 'Stromae'],
@@ -30,13 +64,14 @@ const TRACKS = [
   ['Blinding Lights', 'The Weeknd'],
   ['Levitating', 'Dua Lipa'],
   ['Wake Me Up', 'Avicii'],
-  ['Titanium', 'David Guetta, Sia'],
+  ['Titanium', 'David Guetta', 'Sia'],
 ]
 
-export const catalog = TRACKS.map(([name, artists], i) => ({
+export const catalog = TRACKS.map(([name, ...artists], i) => ({
   uri: `demo:track:${i + 1}`,
   name,
-  artists,
+  artists: artists.join(', '),
+  artistList: artists.map(artist => ({ id: ARTISTS[artist] ?? null, name: artist })),
   album: '',
   image: null,
   // Morceaux raccourcis (30 à 45 s) pour voir la file avancer pendant les tests.

@@ -64,6 +64,9 @@ function sameTrack(a, b) {
   return a.name === b.name && a.artists === b.artists && Math.abs(a.durationMs - b.durationMs) < 3000
 }
 
+/** Ce qu'on retient d'un morceau de la file une fois qu'il en sort : qui l'a ajouté, et ses votes. */
+const requestOf = item => ({ addedBy: item.addedBy, votes: item.votes.size })
+
 function remember(map, key, value, maxSize) {
   map.delete(key)
   map.set(key, value)
@@ -164,13 +167,17 @@ export class Jam {
 
   /** L'historique pour une personne donnée, le plus récent d'abord. */
   publicHistory(clientId) {
+    const { history } = this.session
     return this.pastTracks()
-      .map(entry => ({
+      .map((entry, i) => ({
         id: entry.id,
         track: entry.track,
         addedBy: this.nameOf(entry.addedBy),
         mine: entry.addedBy?.id === clientId,
+        votes: entry.votes ?? 0,
         playedAt: entry.playedAt,
+        // Un morceau passé avant la fin s'arrête quand le suivant commence.
+        playedMs: Math.max(0, Math.min(entry.track.durationMs, (history[i + 1]?.playedAt ?? Infinity) - entry.playedAt)),
       }))
       .reverse()
   }
@@ -332,7 +339,8 @@ export class Jam {
         session.expected = next && { track: next.track, item: null, until: now + SETTLE_MS }
         if (next) {
           // On l'affiche tout de suite : un second « passer » visera ainsi le morceau d'après.
-          session.nowPlaying = { track: next.track, addedBy: next.addedBy, isPlaying: true, progressMs: 0, at: now }
+          const { track, addedBy, votes } = next
+          session.nowPlaying = { track, addedBy, votes, isPlaying: true, progressMs: 0, at: now }
           session.upNext = null
         }
         this.onChange()
@@ -352,9 +360,9 @@ export class Jam {
     const now = Date.now()
     // Remplacé avant que Spotify nous le montre (deux « passer » de suite) : on le note quand même.
     const { expected, nowPlaying: np } = session
-    if (expected) this.recordTrack({ track: np.track, progressMs: now - np.at }, np.addedBy, true)
+    if (expected) this.recordTrack({ track: np.track, progressMs: now - np.at }, np, true)
     session.queue = session.queue.filter(i => i !== item)
-    session.nowPlaying = { track: item.track, addedBy: item.addedBy, isPlaying: true, progressMs: 0, at: now }
+    session.nowPlaying = { track: item.track, ...requestOf(item), isPlaying: true, progressMs: 0, at: now }
     session.player = { status: 'playing', device: device.name, message: null }
     session.expected = { track: item.track, item, until: now + SETTLE_MS }
     session.lastPoll = null
@@ -464,11 +472,12 @@ export class Jam {
     const remaining = pb.track ? pb.track.durationMs - pb.progressMs : 0
     session.lastPoll = pb.track && { track: pb.track, isPlaying: pb.isPlaying, remainingMs: remaining, at: now }
 
-    const addedBy = await this.trackChange(pb, now)
-    if (pb.track && (pb.isPlaying || launched)) this.recordTrack(pb, addedBy, launched)
+    const { addedBy = null, votes = 0 } = await this.trackChange(pb, now)
+    if (pb.track && (pb.isPlaying || launched)) this.recordTrack(pb, { addedBy, votes }, launched)
     session.nowPlaying = pb.track && {
       track: pb.track,
       addedBy,
+      votes,
       isPlaying: pb.isPlaying,
       progressMs: pb.progressMs,
       at: now,
@@ -518,7 +527,7 @@ export class Jam {
       first.pushTried = true
       if (!alreadySent) await this.provider.enqueue(first.track.uri)
       session.queue = session.queue.filter(i => i !== first)
-      session.upNext = { id: first.id, track: first.track, addedBy: first.addedBy, pushedAt: now }
+      session.upNext = { id: first.id, track: first.track, ...requestOf(first), pushedAt: now }
     }
     this.onChange()
 
@@ -534,41 +543,41 @@ export class Jam {
     return Math.min(10_000, Math.max(1000, nextEvent))
   }
 
-  /** Met la file à jour quand le morceau change. Renvoie la personne qui a ajouté le morceau en cours. */
+  /** Met la file à jour quand le morceau change. Renvoie qui a ajouté le morceau en cours, et ses votes. */
   async trackChange(pb, now) {
     const { session } = this
     const { upNext } = session
     if (upNext && now - upNext.pushedAt > UP_NEXT_TIMEOUT_MS) session.upNext = null
-    if (!pb.track) return null
+    if (!pb.track) return {}
 
     // Encore dans notre file alors qu'il joue déjà : il est parti en retard, ou Spotify a répondu
     // une erreur tout en le lançant. Sans ça, il passerait deux fois.
     const item = pb.isPlaying && session.queue.find(i => sameTrack(i.track, pb.track))
     if (item) {
       session.queue = session.queue.filter(i => i !== item)
-      return item.addedBy
+      return requestOf(item)
     }
-    if (sameTrack(pb.track, session.nowPlaying?.track)) return session.nowPlaying.addedBy
+    if (sameTrack(pb.track, session.nowPlaying?.track)) return session.nowPlaying
     if (sameTrack(pb.track, upNext?.track)) {
       session.upNext = null
-      return upNext.addedBy
+      return upNext
     }
     // Autre chose joue : l'hôte a peut-être sauté le morceau envoyé depuis son appli Spotify.
     if (session.upNext) {
       const pending = await this.provider.pending().catch(() => null)
       if (pending && !pending.some(track => sameTrack(track, upNext.track))) session.upNext = null
     }
-    return null
+    return {}
   }
 
   /** Note dans l'historique le morceau qu'on entend, s'il vient de commencer. */
-  recordTrack(pb, addedBy, launched) {
+  recordTrack(pb, { addedBy, votes }, launched) {
     const { history } = this.session
     // Le même que le dernier noté : il continue, ou reprend après une pause. Sauf si on vient de le relancer.
     if (!launched && sameTrack(history.at(-1)?.track, pb.track)) return
     const lastAsked = history.findLast(entry => entry.addedBy)
     if (!addedBy && lastAsked && Date.now() - lastAsked.playedAt > PARTY_OVER_MS) return
-    history.push({ id: crypto.randomUUID(), track: pb.track, addedBy, playedAt: Date.now() - pb.progressMs })
+    history.push({ id: crypto.randomUUID(), track: pb.track, addedBy, votes, playedAt: Date.now() - pb.progressMs })
     if (history.length > HISTORY_LIMIT) history.shift()
   }
 
