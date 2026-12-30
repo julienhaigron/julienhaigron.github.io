@@ -1,402 +1,214 @@
 <!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="">
-    <meta name="author" content="Julien Haigron & Bootstrap contributors">
-    <meta name="generator" content="Honsou1">
-    <title>Julien Haigron - Portfolio</title>
+<html lang="en" data-game="seance">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Julien Haigron - Portfolio</title>
+  <meta name="description" content="Portfolio of Julien Haigron, gameplay and system programmer: mobile, personal and student games.">
+  <meta name="author" content="Julien Haigron">
+  <link rel="canonical" href="https://julienhaigron.github.io/">
+  <meta property="og:title" content="Julien Haigron - Portfolio">
+  <meta property="og:description" content="Portfolio of Julien Haigron, gameplay and system programmer: mobile, personal and student games.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://julienhaigron.github.io/">
+  <meta property="og:image" content="https://julienhaigron.github.io/assets/share.jpg">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&amp;family=Hanken+Grotesk:wght@400;500;600;700&amp;display=swap">
+  <link rel="stylesheet" href="assets/site.css">
+  <noscript><style>
+    .game[hidden] { display: block; }
+    .screen { display: block; }
+    .above { display: none !important; }
+    .tag { position: static; grid-column: 1 / -1; width: auto; height: auto; margin-bottom: 12px; clip-path: none; font: 900 40px/1.1 Anybody, sans-serif; }
+  </style></noscript>
+</head>
+<body>
+<div class="page">
 
-    <link rel="canonical" href="https://getbootstrap.com/docs/5.2/examples/album/">
-    <link rel="canonical" href="https://getbootstrap.com/docs/5.2/examples/modals/">
-
-
-<!-- Style -->
-<link href="../assets/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <style>
-      .bd-placeholder-img {
-        font-size: 1.125rem;
-        text-anchor: middle;
-        -webkit-user-select: none;
-        -moz-user-select: none;
-        user-select: none;
-      }
-
-      @media (min-width: 768px) {
-        .bd-placeholder-img-lg {
-          font-size: 3.5rem;
-        }
-      }
-
-      .b-example-divider {
-        height: 3rem;
-        background-color: rgba(0, 0, 0, .1);
-        border: solid rgba(0, 0, 0, .15);
-        border-width: 1px 0;
-        box-shadow: inset 0 .5em 1.5em rgba(0, 0, 0, .1), inset 0 .125em .5em rgba(0, 0, 0, .15);
-      }
-
-      .b-example-vr {
-        flex-shrink: 0;
-        width: 1.5rem;
-        height: 100vh;
-      }
-
-      .bi {
-        vertical-align: -.125em;
-        fill: currentColor;
-      }
-
-      .nav-scroller {
-        position: relative;
-        z-index: 2;
-        height: 2.75rem;
-        overflow-y: hidden;
-      }
-
-      .nav-scroller .nav {
-        display: flex;
-        flex-wrap: nowrap;
-        padding-bottom: 1rem;
-        margin-top: -1px;
-        overflow-x: auto;
-        text-align: center;
-        white-space: nowrap;
-        -webkit-overflow-scrolling: touch;
-      }
-
-      .banner {
-      	display: flex;
-  		margin-left: auto;
-  		margin-right: auto;
-  		width: 100%;
-      }
-
-      .bannerContainer {
-  		position: relative;
-  		text-align: center;
-  		color: white;
-	  }
-
-    </style>
-    
-  </head>
-  <body>
-
-
-<!-- Header -->
- <header>
-  <div class="collapse bg-dark" id="navbarHeader">
-    <div class="container">
-      <div class="row">
-        <div class="col-sm-8 col-md-7 py-4">
-          <h4 class="text-white">About</h4>
-          <p class="text-muted">My name is Julien haigron and I'm a 5th year universary student in Game Programming at Rubika and this is my protfolio. <br> You will find here my most recent video game projects. Feel free to contact me if you have any question! </p>
-        </div>
-        <div class="col-sm-4 offset-md-1 py-4">
-          <h4 class="text-white">Contact</h4>
-          <ul class="list-unstyled">
-            <p class="text-muted"><a href="https://www.linkedin.com/in/julien-haigron-256253230/">LinkedIn</a></p>
-            <p class="text-muted">julien.haigronstmalo@gmail.com</p>
-          </ul>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="navbar navbar-dark bg-dark shadow-sm">
-    <div class="container">
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarHeader" aria-controls="navbarHeader" aria-expanded="false" aria-label="Toggle navigation">
-        <h4 class="text-white">About & Contact</h4>
-      </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarHeader" aria-controls="navbarHeader" aria-expanded="false" aria-label="Toggle navigation">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-    </div>
-  </div>
+<header class="head">
+  <h1 class="who"><b>Julien Haigron</b> <span>Gameplay &amp; System Programmer</span></h1>
+  <nav aria-label="Site">
+    <a class="small-only" href="#games">Projects</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+    <a class="jam" href="jam/"><svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg>Jam</a>
+  </nav>
 </header>
 
 <main>
-  <!-- Banner -->
-  <section>
-    <div>
-      <div class="bannerContainer">
-      	<img class="banner" src="assets/projects/Banner.png">
-      </div>      
+  <section id="stage" class="screen" aria-label="Games">
+
+    <div id="games" class="list" role="toolbar" aria-orientation="vertical" aria-label="Choose a game">
+      <div role="group" aria-labelledby="cat-pinpin">
+        <p class="label" id="cat-pinpin">PinPin Team</p>
+        <button type="button" class="row" data-pick="mafia-empire" aria-pressed="false" tabindex="-1" style="--wide: 120%; --wide-small: 92%"><span class="name">Mafia Empire</span></button>
+        <a class="above" href="#stage">On stage now, see it above<svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M12 21V4M5 11l7-7 7 7"></path></svg></a>
+      </div>
+      <div role="group" aria-labelledby="cat-personal">
+        <p class="label" id="cat-personal">Personal</p>
+        <button type="button" class="row short" data-pick="pr" aria-pressed="false" tabindex="-1"><span class="name">PR</span></button>
+        <a class="above" href="#stage">On stage now, see it above<svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M12 21V4M5 11l7-7 7 7"></path></svg></a>
+      </div>
+      <div role="group" aria-labelledby="cat-student">
+        <p class="label" id="cat-student">Student projects</p>
+        <button type="button" class="row" data-pick="seance" aria-pressed="true" tabindex="0"><span class="name">Seance</span></button>
+        <a class="above" href="#stage">On stage now, see it above<svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M12 21V4M5 11l7-7 7 7"></path></svg></a>
+        <button type="button" class="row" data-pick="not-safe-fireworks" aria-pressed="false" tabindex="-1" style="--wide: 78.6%; --wide-small: 60%"><span class="name">Not Safe Fireworks</span></button>
+        <a class="above" href="#stage">On stage now, see it above<svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M12 21V4M5 11l7-7 7 7"></path></svg></a>
+        <button type="button" class="row" data-pick="smash-it-up" aria-pressed="false" tabindex="-1" style="--wide: 134%; --wide-small: 104%"><span class="name">Smash It Up</span></button>
+        <a class="above" href="#stage">On stage now, see it above<svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M12 21V4M5 11l7-7 7 7"></path></svg></a>
+      </div>
     </div>
+
+    <!-- Mafia Empire -->
+    <article class="game" data-slug="mafia-empire" hidden>
+      <div class="pic">
+        <img src="assets/games/mafia-cover.webp" srcset="assets/games/mafia-cover-900.webp 900w, assets/games/mafia-cover.webp 1920w" sizes="(max-width: 999px) 134vw, 75vw" width="1920" height="1080" alt="Mafia Empire key art: two masked crew members firing in a blue city street" style="--at: 45% 0" loading="lazy">
+        <img src="assets/games/mafia-hub.webp" srcset="assets/games/mafia-hub-900.webp 900w, assets/games/mafia-hub.webp 1920w" sizes="(max-width: 999px) 202vw, 75vw" width="1920" height="1080" alt="In game, two views of the hub: a factory turns loot into cash, and a mission asks the player to renovate the armory" class="half" style="--at: 50% 0" loading="lazy" hidden>
+        <img src="assets/games/mafia-map.webp" srcset="assets/games/mafia-map-900.webp 900w, assets/games/mafia-map.webp 1920w" sizes="(max-width: 999px) 134vw, 75vw" width="1920" height="1080" alt="The world map: three districts linked by a dotted path" style="--at: 50% 0" loading="lazy" hidden>
+        <img src="assets/games/mafia-boss.webp" srcset="assets/games/mafia-boss-900.webp 900w, assets/games/mafia-boss.webp 1920w" sizes="(max-width: 999px) 134vw, 75vw" width="1920" height="1080" alt="In game: a boss fires on the player, red circles on the ground mark where the shots will land" style="--at-small: 55% 50%" loading="lazy" hidden>
+      </div>
+      <div class="info">
+        <h2 class="tag" style="--wide-tag: 108%">Mafia Empire</h2>
+        <p class="pitch">A mobile game where you lead raids, bring back loot and use it to rebuild your neighborhood, one building at a time.</p>
+        <div>
+          <p class="part">Gameplay Programmer</p>
+          <ul>
+            <li>Worked mainly on the mission system and the macro game: hub buildings, missions, world map.</li>
+            <li>Coded some of the micro features, such as boss attacks.</li>
+            <li>Wrote the code behind UI panels and popups.</li>
+          </ul>
+        </div>
+        <div class="side">
+          <div class="thumbs" role="group" aria-label="Pictures of Mafia Empire">
+            <button type="button" class="thumb" aria-pressed="true"><img src="assets/games/mafia-cover-240.webp" width="240" height="135" alt="Show the key art" loading="lazy"></button>
+            <button type="button" class="thumb" aria-pressed="false"><img src="assets/games/mafia-hub-240.webp" width="240" height="135" alt="Show the hub and a mission" loading="lazy"></button>
+            <button type="button" class="thumb" aria-pressed="false"><img src="assets/games/mafia-map-240.webp" width="240" height="135" alt="Show the world map" loading="lazy"></button>
+            <button type="button" class="thumb" aria-pressed="false"><img src="assets/games/mafia-boss-240.webp" width="240" height="135" alt="Show a boss fight" loading="lazy"></button>
+          </div>
+          <p>Published by TapNation<br>100,000+ downloads on Google Play</p>
+          <a class="go" href="https://play.google.com/store/apps/details?id=mafia.empire.tycoon">Google Play<svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M6 18L18 6M8 6h10v10"></path></svg></a>
+        </div>
+      </div>
+    </article>
+
+    <!-- PR -->
+    <article class="game tall" data-slug="pr" hidden>
+      <div class="pic">
+        <img src="assets/games/pr-cover.webp" srcset="assets/games/pr-cover-900.webp 900w, assets/games/pr-cover.webp 1920w" sizes="(max-width: 999px) 100vw, 75vw" width="1920" height="1465" alt="A moon ringed with metal, hollowed out to hold a city whose windows glow in the dark" loading="lazy">
+      </div>
+      <div class="info">
+        <h2 class="tag">PR</h2>
+        <p class="pitch">The game I’m currently making.</p>
+        <p>In development<br>Working title</p>
+      </div>
+    </article>
+
+    <!-- Seance -->
+    <article class="game" data-slug="seance">
+      <div class="pic">
+        <img src="assets/games/seance-cover.webp" srcset="assets/games/seance-cover-900.webp 900w, assets/games/seance-cover.webp 1920w" sizes="(max-width: 999px) 134vw, 75vw" width="1920" height="1080" alt="Seance cover: black ink hands gripping a wooden twenty-sided die that glows red, on a bed of engraved cards" style="--at: 100% 100%; --at-small: 5% 0" fetchpriority="high">
+        <img src="assets/games/seance-play.webp" srcset="assets/games/seance-play-900.webp 900w, assets/games/seance-play.webp 1280w" sizes="(max-width: 999px) 134vw, 75vw" width="1280" height="720" alt="In game: the game master points at a player and asks them to reveal the top card of their deck" style="--at: 50% 0" loading="lazy" hidden>
+        <img src="assets/games/seance-table.webp" srcset="assets/games/seance-table-900.webp 900w, assets/games/seance-table.webp 1920w" sizes="(max-width: 999px) 134vw, 75vw" width="1920" height="1080" alt="In game: the hooded game master, red-eyed with black tears, behind a candle-lit table with dice and amulets" loading="lazy" hidden>
+        <img src="assets/games/seance-demon.webp" srcset="assets/games/seance-demon-900.webp 900w, assets/games/seance-demon.webp 1475w" sizes="(max-width: 999px) 134vw, 75vw" width="1475" height="830" alt="The possessed game master, horned and gray, points at the cards on the table" style="--at: 50% 0" loading="lazy" hidden>
+      </div>
+      <div class="info">
+        <h2 class="tag">Seance</h2>
+        <p class="pitch">An online multiplayer game for three players who find themselves inside a card game.</p>
+        <div>
+          <p class="part">Only game programmer, a few months</p>
+          <ul>
+            <li>Defined the architecture with the game designers.</li>
+            <li>Built the core systems, client and server side.</li>
+            <li>Made tools that let designers add data quickly.</li>
+          </ul>
+        </div>
+        <div class="side">
+          <div class="thumbs" role="group" aria-label="Pictures of Seance">
+            <button type="button" class="thumb" aria-pressed="true"><img src="assets/games/seance-cover-240.webp" width="240" height="135" alt="Show the cover" loading="lazy"></button>
+            <button type="button" class="thumb" aria-pressed="false"><img src="assets/games/seance-play-240.webp" width="240" height="135" alt="Show a turn of play" loading="lazy"></button>
+            <button type="button" class="thumb" aria-pressed="false"><img src="assets/games/seance-table-240.webp" width="240" height="135" alt="Show the table" loading="lazy"></button>
+            <button type="button" class="thumb" aria-pressed="false"><img src="assets/games/seance-demon-240.webp" width="240" height="135" alt="Show the demon" loading="lazy"></button>
+          </div>
+          <a class="go" href="seance/">See the project<svg class="icon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M3 12h17M13 5l7 7-7 7"></path></svg></a>
+        </div>
+      </div>
+    </article>
+
+    <!-- Not Safe Fireworks -->
+    <article class="game" data-slug="not-safe-fireworks" hidden>
+      <div class="pic">
+        <img src="assets/games/fireworks-cover.webp" srcset="assets/games/fireworks-cover-900.webp 900w, assets/games/fireworks-cover.webp 1597w" sizes="(max-width: 999px) 134vw, 75vw" width="1597" height="898" alt="Not Safe Fireworks cover: two grinning fighters with wooden bats in a temple street under fireworks" style="--at: 50% 0; --at-small: 60% 0" loading="lazy">
+        <img src="assets/games/fireworks-play1.webp" srcset="assets/games/fireworks-play1-900.webp 900w, assets/games/fireworks-play1.webp 1920w" sizes="(max-width: 999px) 134vw, 75vw" width="1920" height="1080" alt="In game, seen from above: two players shoot fireworks at a yokai in a lantern-lit courtyard" class="trim" style="--at: 42% 0; --at-small: 7% 0" loading="lazy" hidden>
+        <img src="assets/games/fireworks-play2.webp" srcset="assets/games/fireworks-play2-900.webp 900w, assets/games/fireworks-play2.webp 1920w" sizes="(max-width: 999px) 134vw, 75vw" width="1920" height="1080" alt="In game, seen from above: players fight yokai between two temple roofs" class="trim" style="--at: 42% 0; --at-small: 7% 0" loading="lazy" hidden>
+      </div>
+      <div class="info">
+        <h2 class="tag" style="--wide-tag: 70%">Not Safe Fireworks</h2>
+        <p class="pitch">A two-player co-op twin-stick shooter. Shoot and bounce fireworks to beat yokai, the monsters of Japanese folklore.</p>
+        <div>
+          <p class="part">Only game programmer, 1 week</p>
+          <ul>
+            <li>Defined the architecture with the game designers.</li>
+            <li>Built the controller, the gameplay features and the firework behavior.</li>
+          </ul>
+        </div>
+        <div class="side">
+          <div class="thumbs" role="group" aria-label="Pictures of Not Safe Fireworks" style="--n: 3">
+            <button type="button" class="thumb" aria-pressed="true"><img src="assets/games/fireworks-cover-240.webp" width="240" height="135" alt="Show the cover" loading="lazy"></button>
+            <button type="button" class="thumb" aria-pressed="false"><img src="assets/games/fireworks-play1-240.webp" width="240" height="135" alt="Show the courtyard" loading="lazy"></button>
+            <button type="button" class="thumb" aria-pressed="false"><img src="assets/games/fireworks-play2-240.webp" width="240" height="135" alt="Show the temple roofs" loading="lazy"></button>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Smash It Up -->
+    <article class="game" data-slug="smash-it-up" hidden>
+      <div class="pic">
+        <img src="assets/games/smash-town.webp" srcset="assets/games/smash-town-900.webp 900w, assets/games/smash-town.webp 1920w" sizes="(max-width: 999px) 134vw, 75vw" width="1920" height="1080" alt="Smash It Up: a crayon-drawn town that works as the game lobby, with a big START sign" class="trim" style="--at: 30% 0; --at-small: 88% 0" loading="lazy">
+        <img src="assets/games/smash-hub.webp" srcset="assets/games/smash-hub-900.webp 900w, assets/games/smash-hub.webp 1920w" sizes="(max-width: 999px) 134vw, 75vw" width="1920" height="1080" alt="Smash It Up lobby with four player cards, one blue character has joined" class="trim" style="--at: 50% 0; --at-small: 3% 0" loading="lazy" hidden>
+        <img src="assets/games/smash-play.webp" srcset="assets/games/smash-play-900.webp 900w, assets/games/smash-play.webp 1920w" sizes="(max-width: 999px) 134vw, 75vw" width="1920" height="1080" alt="Smash It Up mini game: two players jump between grassy platforms in a dark blue forest" class="trim" style="--at: 42% 0; --at-small: 50% 0" loading="lazy" hidden>
+      </div>
+      <div class="info">
+        <h2 class="tag" style="--wide-tag: 122%">Smash It Up</h2>
+        <p class="pitch">A party game where 2 to 4 friends race through a series of mini games. Win crowns, smash your rivals, finish first.</p>
+        <div>
+          <p class="part">Only game programmer, 1 semester</p>
+          <ul>
+            <li>Defined the architecture with the game designers.</li>
+            <li>Built the core system, the controller and the game features.</li>
+            <li>Made a debug mode so designers can jump to any mini game.</li>
+          </ul>
+        </div>
+        <div class="side">
+          <div class="thumbs" role="group" aria-label="Pictures of Smash It Up" style="--n: 3">
+            <button type="button" class="thumb" aria-pressed="true"><img src="assets/games/smash-town-240.webp" width="240" height="135" alt="Show the town" loading="lazy"></button>
+            <button type="button" class="thumb" aria-pressed="false"><img src="assets/games/smash-hub-240.webp" width="240" height="135" alt="Show the lobby" loading="lazy"></button>
+            <button type="button" class="thumb" aria-pressed="false"><img src="assets/games/smash-play-240.webp" width="240" height="135" alt="Show a mini game" loading="lazy"></button>
+          </div>
+        </div>
+      </div>
+    </article>
+
   </section>
-
-  <!-- Description -->
-  <section class="py-5 text-center container">
-  	<div class="row py-lg-5">
-      	<div class="col-lg-6 col-md-8 mx-auto">
-      	  <p class="lead card-text"><b>Hello and welcome to my portfolio. You will find here a list of the most recent projects I worked on. Enjoy!</b></p>
-      	</div>
-      </div>
-  </section>
-
-<!-- Projects -->
-  <div class="album py-5 bg-light">
-    <div class="container">
-
-      <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
-
-        <!-- P1 -->
-        <div class="col">
-          <div class="card shadow-sm">
-          	<img src="assets/projects/Seance/Seance_BG.png">
-            
-            <div class="card-body">
-              <p class="card-text">Seance is an online multiplayer video game, in which the three players will incarnate themselves in the middle of a card game.
-              <div class="d-flex justify-content-between align-items-center">
-                <div class="btn-group">
-                  <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#projectInfoPopup1">View</button>
-                </div>
-                <small class="text-muted">A few months and still running</small>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      	<!-- P2 -->
-        <div class="col">
-          <div class="card shadow-sm">
-          	<img src="assets/projects/NSFW/thumbnail.png">
-
-            <div class="card-body">
-              <p class="card-text">Not Safe Fireworks is a two players coop twin-stick shooter in which players shoot and bounce fireworks to beat yokai (Japanese mythological monsters). </p>
-              <div class="d-flex justify-content-between align-items-center">
-                <div class="btn-group">
-                  <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#projectInfoPopup2">View</button>
-                </div>
-                <small class="text-muted">1 week</small>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      	<!-- P3 -->
-        <div class="col">
-          <div class="card shadow-sm">
-          	<img src="assets/projects/NFT/thumbnail.png">
-
-            <div class="card-body">
-              <p class="card-text">Need For Tuning is a racing car endless runner community video game. Players compete for the best track record on a level full of obstacles.</p>
-              <div class="d-flex justify-content-between align-items-center">
-                <div class="btn-group">
-                  <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#projectInfoPopup3">View</button>
-                </div>
-                <small class="text-muted">2 weeks</small>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      	<!-- P4 -->
-        <div class="col">
-          <div class="card shadow-sm">
-          	<img src="assets/projects/SIU/hub.png">
-
-            <div class="card-body">
-              <p class="card-text">Smash It Up is a party game in which a group of 2 to 4 friends compete to be the first in a series of mini games. <br> Win crowns and smash your competitors in order to end up first!</p>
-              <div class="d-flex justify-content-between align-items-center">
-                <div class="btn-group">
-                  <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#projectInfoPopup4">View</button>
-                </div>
-                <small class="text-muted">1 semester</small>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- P5 -->
-        <div class="col">
-          <div class="card shadow-sm">
-            <img src="assets/projects/Proof/Proof_Banner.png">
-            
-            <div class="card-body">
-              <p class="card-text">The Proof is a turn based strategy game made with UE5 I'm currently working on by myself.
-              <div class="d-flex justify-content-between align-items-center">
-                <div class="btn-group">
-                  <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#projectInfoPopup5">View</button>
-                </div>
-                <small class="text-muted">A few months and still running</small>
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </div>
-
-  <!-- project info popup -->
-
-  <!-- P1 -->
-  <div class="modal fade bd-example-modal-lg" id="projectInfoPopup1" tabindex="-1" aria-labelledby="projectInfoPopupLabel1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h1 class="modal-title fs-5" id="projectInfoPopupLabel1">Seance</h1>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-
-          <img class="banner" src="assets/projects/Seance/Acte2.png">
-
-          <p class="card-text"><br><b>Description:</b></p>
-          <p class="lead card-text">Seance is an <b>online multiplayer</b> video game, in which the three players will incarnate themselves in the middle of a card game. <br>They will outsmart challenges from the game master. The true nature of the game is revealed when a powerful demon, who's haunting the game, starts possessing the game master. <br>Players are then allowed to cheat in order to face those obstacles. <br>Watch out not getting caught.. You may regret it quickly those actions.</p>
-          
-          <video class="banner" autoplay muted>
-          <source src="assets/projects/Seance/SeanceGameplay.mp4" type="video/mp4">
-          Your browser does not support the video tag.
-          </video>
-
-          <p class="card-text"><b>My Contribution:</b></p>
-          <p class="lead card-text">As the only game programmer for this project, my job was to: <br> - Define the architecure with the game designers <br> - Develop the core systems (client & server side) <br> - Create tools designed for Game Designers in order to add data quickly</p>
-
-          <img class="banner" src="assets/projects/Seance/deathdoor.gif">
-          <p class="card-text"><b>Tools:</b></p>
-          <img class="banner" src="assets/projects/Seance/tool.gif">
-          <p class="card-text"><b><br>Sneak peek:</b></p>
-          <p class="lead card-text">Here is a level editor designed to create rooms with a set of "tiles". You can also set their rotation <br>Here's what the result looks like in editor:</p>
-          <img class="banner" src="assets/projects/Seance/toolResult.png">
-
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Close</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- P2 -->
-  <div class="modal fade bd-example-modal-lg" id="projectInfoPopup2" tabindex="-1" aria-labelledby="projectInfoPopupLabel2" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h1 class="modal-title fs-5" id="projectInfoPopupLabel2">Not Safe Fireworks</h1>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-
-          <img class="banner" src="assets/projects/NSFW/gameplay1.png">
-
-          <p class="card-text"><br><b>Description:</b></p>
-          <p class="lead card-text">Not Safe Fireworks is a two players coop twin-stick shooter in which players shoot and bounce fireworks to beat yokai (Japanese mythological monsters).</p>
-          <img class="banner" src="assets/projects/NSFW/gameplay2.png">
-          
-          <p class="card-text"><br><b>My Contribution:</b></p>
-          <p class="lead card-text">As the only game programmer for this project, my job was to: <br> - Define the architecure with the game designers <br> - Develop the controller, gameplay features and firework behavior</p>
-
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Close</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- P3 -->
-  <div class="modal fade bd-example-modal-lg" id="projectInfoPopup3" tabindex="-1" aria-labelledby="projectInfoPopupLabel3" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h1 class="modal-title fs-5" id="projectInfoPopupLabel3">Need For Tuning</h1>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-
-          <img class="banner" src="assets/projects/NFT/thumbnail.png">
-
-          <p class="card-text"><br><b>Description:</b></p>
-          <p class="lead card-text">Need For Tuning is a racing car endless runner community video game. <br>In this game, players compete for the best track record on a level full of obstacles. Players need to combine reflexes and select the right car elements in order to beat the competition.</p>
-          <img class="banner" src="assets/projects/NFT/carSelection.png">
-          
-          <p class="card-text"><br><b>My Contribution:</b></p>
-          <p class="lead card-text">As the only game programmer for this project, my job was to: <br> - Define the architecure with the game designers <br> - Develop the core system, controller and game features <br> - Create a level editor so game designers can create several levels easily</p>
-
-          <img class="banner" src="assets/projects/NFT/gameplay.png">
-
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Close</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- P4 -->
-  <div class="modal fade bd-example-modal-lg" id="projectInfoPopup4" tabindex="-1" aria-labelledby="projectInfoPopupLabel4" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h1 class="modal-title fs-5" id="projectInfoPopupLabel4">Smash It Up</h1>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-
-          <img class="banner" src="assets/projects/SIU/hub.png">
-
-          <p class="card-text"><br><b>Description:</b></p>
-          <p class="lead card-text">Smash It Up is a party game in which a group of 2 to 4 friends compete to be the first in a series of mini games. <br> Win crowns and smash your competitors in order to end up first!</p>
-          <img class="banner" src="assets/projects/SIU/gameplay.png">
-          
-          <p class="card-text"><br><b>My Contribution:</b></p>
-          <p class="lead card-text">As the only game programmer for this project, my job was to: <br> - Define the architecure with the game designers <br> - Develop the core system, controller and game features <br> - Create a debug mode so game designers can try specific mini games and part of the game quickly</p>
-
-          <img class="banner" src="assets/projects/SIU/score.png">
-
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Close</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- P5 -->
-  <div class="modal fade bd-example-modal-lg" id="projectInfoPopup5" tabindex="-1" aria-labelledby="projectInfoPopupLabel5" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h1 class="modal-title fs-5" id="projectInfoPopupLabel5">The Proof</h1>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-
-          <p class="card-text"><br><b>Description:</b></p>
-          <p class="lead card-text">The Proof is a turn based strategy game made with UE5 I'm currently working on by myself.</p>
-          <img class="banner" src="assets/projects/Proof/ProofController.gif">
-          
-          <p class="card-text"><br><b>My Work:</b></p>
-          <p class="lead card-text">I've developped the turn and actions system (using a queue) and I'am currently working on the controller features.<br> I intend to make this project an online multiplayer game using Fish-Networking in wich I already have experience with.</p>
-
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Close</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-
 </main>
 
-<!-- Footer -->
-<footer class="text-muted py-5">
-  <div class="container">
-    <p class="float-end mb-1">
-      <a href="#">Back to top</a>
-    </p>
-    <p class="mb-0">Any question? <a href="https://www.linkedin.com/in/julien-haigron-256253230/">Feel free to contact me!</a></p>
-  </div>
+<footer class="foot">
+    <section id="about">
+      <h2 class="label">About</h2>
+      <p class="about">I’m a game programmer. I studied Game Programming at Rubika, then worked on mobile games at PinPin Team. I’m now making my own game.</p>
+    </section>
+    <section id="contact">
+      <h2 class="label">Contact</h2>
+      <a class="big" href="https://www.linkedin.com/in/julien-haigron-256253230/">LinkedIn</a>
+      <a class="big" href="mailto:julien.haigronstmalo@gmail.com">Email</a>
+      <p class="mail">julien.haigronstmalo@gmail.com</p>
+    </section>
 </footer>
 
-
-    <script src="../assets/dist/js/bootstrap.bundle.min.js"></script>
-
-      
-  </body>
+</div>
+<script src="assets/site.js"></script>
+</body>
 </html>
