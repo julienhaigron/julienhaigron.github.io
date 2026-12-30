@@ -1,0 +1,51 @@
+import {
+  mdiAccountGroupOutline,
+  mdiCheck,
+  mdiClose,
+  mdiContentCopy,
+  mdiCrownOutline,
+  mdiLockOutline,
+  mdiMagnify,
+  mdiMusicCircle,
+  mdiMusicNote,
+  mdiMusicOff,
+  mdiPartyPopper,
+  mdiPause,
+  mdiPlay,
+  mdiPlus,
+  mdiQrcode,
+  mdiSkipNext,
+  mdiStop,
+  mdiThumbUpOutline,
+  mdiVolumeHigh,
+} from '@mdi/js'
+import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
+
+// Seules les icônes listées ici sont téléchargées (la police complète pèse plusieurs centaines
+// de Ko). Dans les composants, on les utilise avec un « $ » : icon="$musicNote".
+export const icons = {
+  defaultSet: 'mdi',
+  sets: { mdi },
+  aliases: {
+    ...aliases,
+    accountGroup: mdiAccountGroupOutline,
+    check: mdiCheck,
+    remove: mdiClose,
+    copy: mdiContentCopy,
+    crown: mdiCrownOutline,
+    lock: mdiLockOutline,
+    magnify: mdiMagnify,
+    musicCircle: mdiMusicCircle,
+    musicNote: mdiMusicNote,
+    musicOff: mdiMusicOff,
+    party: mdiPartyPopper,
+    pause: mdiPause,
+    play: mdiPlay,
+    add: mdiPlus,
+    qrcode: mdiQrcode,
+    skipNext: mdiSkipNext,
+    stop: mdiStop,
+    thumbUp: mdiThumbUpOutline,
+    volumeHigh: mdiVolumeHigh,
+  },
+}

@@ -1,0 +1,26 @@
+// Configuration du serveur de la jam, hébergé chez Cloudflare (`npm run deploy`).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jam-api",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+
+  // Chaque session de jam vit dans son propre « Durable Object » : un petit serveur à elle,
+  // avec sa mémoire sauvegardée, qui se réveille tout seul pour surveiller le lecteur.
+  "durable_objects": {
+    "bindings": [{ "name": "JAM_SESSIONS", "class_name": "JamSession" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["JamSession"] }],
+
+  // Rien de secret ici : la connexion Spotify (PKCE) n'utilise pas de « Client Secret ».
+  "vars": {
+    // « Client ID » de ton app sur https://developer.spotify.com/dashboard.
+    // Vide = mode démo : lecture simulée, sans Spotify.
+    "SPOTIFY_CLIENT_ID": "00802ec19491410da323ebe0b14eac74",
+    // Sites autorisés à utiliser ce serveur, séparés par des virgules.
+    "ALLOWED_ORIGINS": "https://julienhaigron.github.io,http://127.0.0.1:5173",
+    // Nombre max de morceaux en attente par invité (l'hôte n'a pas de limite).
+    "MAX_TRACKS_PER_GUEST": "5"
+  }
+}
