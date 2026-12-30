@@ -162,6 +162,106 @@ test('les votes font passer devant', async () => {
   assert.deepEqual(queue(), ['b', 'c'])
 })
 
+const past = who => jam.publicHistory(who).map(entry => [entry.track.name, entry.mine ? 'moi' : entry.addedBy])
+
+test('l’historique garde ce qui est passé, le plus récent d’abord, sans le morceau en cours', async () => {
+  const start = Date.now()
+  await jam.addTrack('ana', 't:a')
+  await jam.addTrack('bob', 't:b')
+  await jam.addTrack('ana', 't:c')
+  await run(60_000)
+  assert.deepEqual(past('ana'), [])
+  await run(200_000)
+  assert.deepEqual(now(), ['b', 'Bob'])
+  assert.deepEqual(past('ana'), [['a', 'moi']])
+  await run(200_000)
+  assert.deepEqual(past('ana'), [['b', 'Bob'], ['a', 'moi']])
+  assert.deepEqual(past('bob'), [['b', 'moi'], ['a', 'Ana']])
+  assert.ok(Math.abs(jam.publicHistory('ana')[1].playedAt - start) < 5000)
+  assert.equal(jam.publicState('ana').history.count, 2)
+})
+
+test('l’historique compte aussi la playlist de l’hôte, mais pas ce qu’il avait en pause avant la jam', async () => {
+  spotify.playlist = true
+  spotify.set({ track: track('vieux'), isPlaying: false, progressMs: 60_000 })
+  await run(10_000)
+  await jam.addTrack('ana', 't:a')
+  await jam.playFirst(HOST)
+  await run(450_000)
+  assert.deepEqual(past('ana'), [['playlist1', null], ['a', 'moi']])
+})
+
+test('l’historique ne note ni les reprises après une pause, ni les morceaux jamais partis', async () => {
+  await jam.addTrack('ana', 't:a')
+  await run(60_000)
+  spotify.set({ track: track('a'), isPlaying: false, progressMs: 60_000 })
+  await run(600_000)
+  spotify.empty = true // Spotify finit par oublier le morceau en pause
+  await run(600_000)
+  assert.deepEqual(past('ana'), [['a', 'moi']])
+  spotify.empty = false
+  spotify.set({ track: track('a'), isPlaying: true, startedAt: Date.now() - 60_000 })
+  await run(20_000)
+  assert.deepEqual(past('ana'), [])
+  assert.equal(session.history.length, 1)
+
+  spotify.broken = true
+  await jam.addTrack('bob', 't:b')
+  await jam.playFirst(HOST)
+  await run(30_000)
+  assert.equal(session.history.length, 1)
+})
+
+test('un morceau redemandé après être passé apparaît deux fois dans l’historique', async () => {
+  await jam.addTrack('ana', 't:a')
+  await run(230_000)
+  await jam.addTrack('bob', 't:a')
+  await run(10_000)
+  assert.deepEqual(now(), ['a', 'Bob'])
+  assert.deepEqual(past('ana'), [['a', 'moi']])
+  await run(200_000)
+  await jam.addTrack('ana', 't:c')
+  await run(10_000)
+  assert.deepEqual(past('ana'), [['a', 'Bob'], ['a', 'moi']])
+})
+
+test('passer un morceau le range dans l’historique tout de suite', async () => {
+  await jam.addTrack('ana', 't:a')
+  await jam.addTrack('bob', 't:b')
+  await run(10_000)
+  await jam.skip(HOST)
+  assert.deepEqual(past('bob'), [['a', 'Ana']])
+  await run(10_000)
+  assert.deepEqual(past('bob'), [['a', 'Ana']])
+})
+
+test('l’historique ne grossit pas sans fin, et une ancienne session sans historique s’ouvre', async () => {
+  delete session.history
+  jam = new Jam(session, jam)
+  assert.deepEqual(jam.publicHistory('ana'), [])
+  for (let i = 0; i < 320; i++) {
+    jam.recordTrack({ track: { ...track(`m${i}`) }, progressMs: 0 }, null, false)
+  }
+  assert.equal(session.history.length, 300)
+  assert.equal(jam.publicHistory('ana')[0].track.name, 'm319')
+})
+
+test('une fois le vote clos, on ne peut plus toucher au morceau suivant, et le vote continue pour celui d’après', async () => {
+  await jam.addTrack('ana', 't:a')
+  await run(5000)
+  await jam.addTrack('ana', 't:b')
+  await jam.addTrack('bob', 't:c')
+  const [b, c] = jam.sortedQueue()
+  jam.toggleVote('bob', c.id)
+  const { nowPlaying, voteClosesBeforeEndMs } = jam.publicState('ana')
+  await run(nowPlaying.track.durationMs - nowPlaying.progressMs - voteClosesBeforeEndMs + 1000)
+  assert.equal(jam.publicState('ana').upNext.track.name, 'c')
+  assert.throws(() => jam.toggleVote('ana', c.id), { status: 409 })
+  assert.throws(() => jam.removeTrack('bob', c.id), { status: 409 })
+  jam.toggleVote('bob', b.id)
+  assert.equal(jam.publicState('bob').queue[0].votes, 1)
+})
+
 test('la lecture repart quand la file s’était vidée', async () => {
   await jam.addTrack('ana', 't:a')
   await run(230_000)
@@ -519,6 +619,71 @@ test('l’état envoyé aux navigateurs ne contient ni jeton ni identité', asyn
   session.auth = { accessToken: 'SECRET-A', refreshToken: 'SECRET-R', expiresAt: 0 }
   await jam.addTrack('ana', 't:a')
   await jam.addTrack('bob', 't:b')
-  const sent = JSON.stringify(jam.publicState('bob'))
+  await run(5000)
+  await jam.skip(HOST)
+  assert.equal(jam.publicHistory('bob').length, 1)
+  const sent = JSON.stringify([jam.publicState('bob'), jam.publicHistory('bob')])
   for (const secret of ['SECRET', HOST, '"ana"', '"bob"']) assert.ok(!sent.includes(secret), secret)
+})
+
+test('deux exemplaires du même titre (single, album) n’attendent pas ensemble dans la file', async () => {
+  spotify.getTrack = async uri => ({ ...track(uri.slice(2).split('#')[0]), uri })
+  await jam.addTrack('ana', 't:a')
+  await assert.rejects(jam.addTrack('bob', 't:a#album'), { status: 409 }) // dans la file
+  await run(5000)
+  await assert.rejects(jam.addTrack('bob', 't:a#album'), { status: 409 }) // en train de passer
+  await jam.addTrack('ana', 't:b')
+  await run(185_000)
+  assert.equal(session.upNext.track.name, 'b')
+  await assert.rejects(jam.addTrack('bob', 't:b#album'), { status: 409 }) // déjà envoyé
+})
+
+test('quand la file se vide, le dernier morceau est dans l’historique et plus rien n’est « en cours »', async () => {
+  await jam.addTrack('ana', 't:a')
+  await run(230_000)
+  assert.equal(jam.publicState('ana').nowPlaying, null)
+  assert.deepEqual(past('ana'), [['a', 'moi']])
+  // Redemandé aussitôt : il rejoue, sans quitter l'historique entre-temps.
+  await jam.addTrack('bob', 't:a')
+  await run(0)
+  assert.equal(jam.publicState('ana').nowPlaying.addedBy, 'Bob')
+  assert.deepEqual(past('ana'), [['a', 'moi']])
+})
+
+test('deux « passer » de suite : le morceau du milieu reste dans l’historique', async () => {
+  await jam.addTrack('ana', 't:a')
+  await jam.addTrack('ana', 't:b')
+  await jam.addTrack('bob', 't:c')
+  await run(60_000)
+  await jam.skip(HOST)
+  await run(1000)
+  await jam.skip(HOST)
+  await run(5000)
+  assert.deepEqual(now(), ['c', 'Bob'])
+  assert.deepEqual(past('ana'), [['b', 'moi'], ['a', 'moi']])
+})
+
+test('longtemps après la dernière demande, la musique de l’hôte n’est plus notée', async () => {
+  spotify.playlist = true
+  await jam.addTrack('ana', 't:a')
+  await run(7 * 3600_000)
+  const { length } = session.history
+  assert.ok(length > 100) // tant que la fête dure, sa playlist est notée
+  await run(10 * 3600_000)
+  assert.equal(session.history.length, length)
+  await jam.addTrack('bob', 't:b')
+  await run(230_000)
+  assert.ok(session.history.some(entry => entry.track.name === 'b'))
+})
+
+test('rappuyer sur « voter » avant d’avoir vu le résultat n’annule pas le vote', async () => {
+  spotify.playlist = true
+  await jam.addTrack('ana', 't:a')
+  await jam.addTrack('ana', 't:b')
+  const [item] = session.queue
+  jam.toggleVote('bob', item.id, true)
+  jam.toggleVote('bob', item.id, true)
+  assert.equal(item.votes.size, 1)
+  jam.toggleVote('bob', item.id, false)
+  assert.equal(item.votes.size, 0)
 })

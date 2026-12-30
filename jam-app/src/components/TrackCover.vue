@@ -3,7 +3,7 @@ import { computed } from 'vue'
 
 const props = defineProps({
   track: { type: Object, required: true },
-  size: { type: Number, default: 48 },
+  size: { type: [Number, String], default: 48 },
 })
 
 // Sans pochette (mode démo), une couleur stable choisie à partir du titre.
@@ -16,7 +16,15 @@ const color = computed(() => {
 
 <template>
   <v-avatar :size="size" rounded="lg" :color="track.image ? null : color">
-    <v-img v-if="track.image" :src="track.image" alt="" cover />
-    <v-icon v-else icon="$musicNote" :size="size / 2" />
+    <img v-if="track.image" loading="lazy" :src="track.image" alt="" />
+    <v-icon v-else icon="$musicNote" size="45%" />
   </v-avatar>
 </template>
+
+<style scoped>
+img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+</style>

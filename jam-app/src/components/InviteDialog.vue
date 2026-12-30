@@ -27,10 +27,10 @@ async function copy() {
   <v-dialog v-model="open" max-width="380">
     <v-card title="Inviter des amis">
       <v-card-text class="text-center">
-        <p class="mb-4">Scannez le QR code ou ouvrez le lien :</p>
+        <div class="mb-4">Scannez le QR code ou ouvrez le lien&nbsp;:</div>
         <img v-if="qrCode" :src="qrCode" alt="QR code du lien d’invitation" width="240" height="240" class="qr" />
-        <div class="text-body-small text-medium-emphasis mt-3">Code de la session</div>
-        <div class="code mb-4">{{ code }}</div>
+        <div class="quiet mt-3">Code de la session</div>
+        <div class="code display mb-4">{{ code }}</div>
         <v-text-field :model-value="link" readonly hide-details density="compact" variant="outlined">
           <template #append-inner>
             <v-btn
@@ -58,8 +58,11 @@ async function copy() {
   padding: 8px;
 }
 .code {
-  font-size: 2rem;
-  font-weight: 700;
-  letter-spacing: 0.3em;
+  font-size: 2.25rem;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+}
+:deep(input) {
+  text-overflow: ellipsis;
 }
 </style>

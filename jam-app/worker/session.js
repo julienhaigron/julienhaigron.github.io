@@ -110,7 +110,7 @@ export class JamSession extends DurableObject {
     const { jam } = this
     const [, itemId, vote] = /^queue\/([\w-]+)(\/vote)?$/.exec(path) ?? []
 
-    if (itemId && method === 'POST' && vote) return jam.toggleVote(clientId, itemId)
+    if (itemId && method === 'POST' && vote) return jam.toggleVote(clientId, itemId, body?.voted)
     if (itemId && method === 'DELETE' && !vote) return jam.removeTrack(clientId, itemId)
 
     switch (`${method} ${path}`) {
@@ -124,6 +124,8 @@ export class JamSession extends DurableObject {
         return jam.publicState(clientId)
       case 'GET search':
         return jam.search(clientId, query)
+      case 'GET history':
+        return jam.publicHistory(clientId)
       case 'POST queue':
         return jam.addTrack(clientId, body?.uri)
       case 'POST player/play':

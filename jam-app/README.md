@@ -43,6 +43,7 @@ Le résultat va dans `jam/`, à la racine du dépôt. Ce dossier est à commiter
 une fois poussé sur `main`, le site est à jour après une minute ou deux.
 
 À refaire après chaque changement dans `src/`. Un changement dans `worker/` ne demande que `npm run deploy`.
+Si les deux ont changé, commence par le serveur : l'ancien site marche avec le nouveau serveur, pas l'inverse.
 
 ### 3. Spotify
 
@@ -64,6 +65,11 @@ Pour qu'un ami puisse être hôte avec son propre compte Premium, ajoute-le dans
 - La file d'attente appartient au site. Il n'envoie à Spotify que le morceau suivant, 15 secondes avant
   la fin du morceau en cours : jusque-là, on peut voter, retirer ou réordonner. Spotify ne permet pas
   de modifier sa propre file.
+- Chacun peut voter pour autant de morceaux qu'il veut. Le plus voté part à Spotify à la clôture du vote,
+  15 secondes avant la fin du morceau en cours ; les votes des autres sont gardés pour la suite.
+- L'historique note ce qu'on entend vraiment, playlist de l'hôte comprise (300 morceaux au plus).
+  Après 6 h sans morceau demandé, la fête est finie : la musique de l'hôte n'est plus notée. L'historique
+  disparaît avec la session.
 - Chaque session est un « Durable Object » : un mini-serveur avec ses données sauvegardées, qui se
   réveille tout seul pour surveiller le lecteur. Elle disparaît quand l'hôte la termine, quand il en
   crée une autre, ou 12 h après sa dernière visite

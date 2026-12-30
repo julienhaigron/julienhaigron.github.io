@@ -1,8 +1,11 @@
 <script setup>
 import { computed, inject, ref, watch } from 'vue'
-import TrackCover from './TrackCover.vue'
+import AddButton from './AddButton.vue'
+import TrackRow from './TrackRow.vue'
 
 const jam = inject('jam')
+const state = computed(() => jam.state.value)
+const mineCount = computed(() => state.value.queue.filter(item => item.mine).length)
 
 const query = ref('')
 const results = ref([])
@@ -30,6 +33,7 @@ watch(query, value => {
       const tracks = await jam.search(text)
       if (request !== lastRequest) return
       results.value = tracks
+      answered.value = value
       error.value = null
     } catch (err) {
       if (request === lastRequest) error.value = err.message
@@ -42,25 +46,21 @@ watch(query, value => {
   }, 350)
 })
 
-const alreadyQueued = computed(() => {
-  const s = jam.state.value
-  return new Set([...s.queue.map(item => item.track.uri), s.upNext?.track.uri, s.nowPlaying?.track.uri])
-})
-
-async function add(track) {
-  const asked = query.value
-  // Ne pas effacer la recherche suivante si elle est déjà en train d'être tapée.
-  if ((await jam.add(track)) && query.value === asked) query.value = ''
+// Les résultats affichés répondent à cette recherche : on ne l'efface pas si une autre est en train d'être tapée.
+const answered = ref('')
+function onAdded() {
+  if (query.value === answered.value) query.value = ''
 }
 </script>
 
 <template>
-  <v-card class="mb-4" border>
-    <v-card-text>
+  <v-card>
+    <div class="pa-4">
       <v-text-field
         v-model="query"
         prepend-inner-icon="$magnify"
-        placeholder="Chercher un morceau ou un artiste"
+        placeholder="Ajouter un morceau, un artiste…"
+        aria-label="Chercher un morceau à ajouter"
         :loading="loading"
         variant="solo-filled"
         flat
@@ -68,32 +68,32 @@ async function add(track) {
         hide-details
         autocomplete="off"
       />
-      <div v-if="jam.state.value.demo && !query" class="text-body-small text-medium-emphasis mt-2">
-        Mode démo : essaie « Daft Punk », « Queen », « Stromae »…
-      </div>
+      <p v-if="!state.you.isHost && mineCount" class="hint quiet">
+        Tu as {{ mineCount }} {{ mineCount > 1 ? 'morceaux' : 'morceau' }} en attente, sur
+        {{ state.maxTracksPerGuest }} possibles.
+      </p>
+      <p v-else-if="state.demo && !query" class="hint quiet">Mode démo : essaie « Daft Punk », « Queen », « Stromae »…</p>
       <v-alert v-if="error" type="error" variant="tonal" density="compact" class="mt-3" :text="error" />
-    </v-card-text>
+    </div>
 
-    <v-list v-if="results.length" lines="two" class="pt-0">
-      <v-list-item v-for="track in results" :key="track.uri" :title="track.name" :subtitle="track.artists">
-        <template #prepend>
-          <TrackCover :track="track" class="me-3" />
-        </template>
-        <template #append>
-          <v-btn v-if="alreadyQueued.has(track.uri)" icon="$check" variant="text" disabled aria-label="Déjà dans la file" />
-          <v-btn
-            v-else
-            icon="$add"
-            variant="tonal"
-            color="primary"
-            :aria-label="`Ajouter ${track.name}`"
-            @click="add(track)"
-          />
-        </template>
-      </v-list-item>
-    </v-list>
-    <v-card-text v-else-if="searched && !loading && !error" class="pt-0 text-medium-emphasis">
-      Aucun résultat.
-    </v-card-text>
+    <ul v-if="results.length" class="tracks results">
+      <li v-for="track in results" :key="track.uri">
+        <TrackRow :track="track"><AddButton :track="track" @added="onAdded" /></TrackRow>
+      </li>
+    </ul>
+    <p v-else-if="searched && !loading && !error" class="none quiet">Aucun résultat.</p>
   </v-card>
 </template>
+
+<style scoped>
+.hint {
+  margin-top: 8px;
+  font-size: 0.9375rem;
+}
+.results {
+  padding-bottom: 8px;
+}
+.none {
+  padding: 0 16px 16px;
+}
+</style>

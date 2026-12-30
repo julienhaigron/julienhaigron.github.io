@@ -1,7 +1,6 @@
 <script setup>
 import { ref } from 'vue'
 
-defineProps({ hostName: { type: String, required: true } })
 const emit = defineEmits(['join'])
 
 function savedName() {
@@ -27,14 +26,25 @@ function submit() {
 </script>
 
 <template>
-  <v-card max-width="440" class="mx-auto" border>
-    <v-card-item prepend-icon="$party" title="Rejoindre la jam" :subtitle="`Session de ${hostName}`" />
+  <v-card max-width="440" class="mx-auto">
+    <v-card-item class="pt-4" title="Rejoindre la jam">
+      <template #prepend><v-icon icon="$party" color="primary" size="28" /></template>
+    </v-card-item>
     <v-form @submit.prevent="submit">
       <v-card-text>
-        <v-text-field v-model="name" label="Ton pseudo" maxlength="30" counter autofocus autocomplete="nickname" />
+        <v-text-field
+          v-model="name"
+          label="Ton pseudo"
+          maxlength="30"
+          variant="solo-filled"
+          flat
+          hide-details
+          autofocus
+          autocomplete="nickname"
+        />
       </v-card-text>
       <v-card-actions class="px-4 pb-4">
-        <v-btn type="submit" color="primary" variant="flat" :disabled="!name.trim()" block>C’est parti</v-btn>
+        <v-btn type="submit" color="primary" variant="flat" height="48" :disabled="!name.trim()" block>C’est parti</v-btn>
       </v-card-actions>
     </v-form>
   </v-card>

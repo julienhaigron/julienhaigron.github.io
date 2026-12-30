@@ -18,6 +18,10 @@ const START_FAILED_MESSAGE =
 // La session s'arrête toute seule quand l'hôte n'y a pas touché depuis longtemps.
 const SESSION_TTL_MS = 12 * 60 * 60_000
 const MAX_GUESTS = 100
+// Une très longue soirée tient largement dedans ; au-delà, on oublie les plus anciens.
+const HISTORY_LIMIT = 300
+// Rien de demandé depuis tout ce temps : la fête est finie, ce que l'hôte écoute ne regarde plus que lui.
+const PARTY_OVER_MS = 6 * 60 * 60_000
 // Recherches envoyées à Spotify, toute la session confondue : un invité qui s'acharne ne doit
 // pas épuiser le quota de l'app, qui sert aussi à enchaîner les morceaux.
 const CATALOG_CALLS_PER_MINUTE = 60
@@ -37,6 +41,7 @@ export function newSession({ code, hostId, hostName, accountId = null, auth }) {
     queue: [], // morceaux en attente, gérés par le site
     upNext: null, // morceau déjà envoyé dans la file Spotify, qui passera juste après
     nowPlaying: null,
+    history: [], // morceaux entendus depuis le début de la session, celui en cours compris
     player: { status: 'starting', device: null, message: null },
     lastPoll: null,
     emptySeen: false, // la dernière réponse du lecteur était vide, en plein morceau
@@ -75,6 +80,7 @@ function remember(map, key, value, maxSize) {
 export class Jam {
   constructor(session, { provider, maxTracksPerGuest = 5, onChange, schedule, hasViewers }) {
     this.session = session
+    session.history ??= [] // session commencée avant l'arrivée de l'historique
     this.provider = provider
     this.maxTracksPerGuest = maxTracksPerGuest
     this.onChange = onChange
@@ -105,7 +111,9 @@ export class Jam {
   publicState(clientId) {
     const { session } = this
     const isHost = clientId === session.hostId
-    const { nowPlaying: np, upNext } = session
+    const { upNext } = session
+    const np = this.current()
+    const past = this.pastTracks()
     return {
       code: session.code,
       hostName: session.hostName,
@@ -120,7 +128,16 @@ export class Jam {
         isPlaying: np.isPlaying,
         progressMs: np.isPlaying ? Math.min(np.track.durationMs, np.progressMs + Date.now() - np.at) : np.progressMs,
       },
-      upNext: upNext && { track: upNext.track, addedBy: this.nameOf(upNext.addedBy) },
+      upNext: upNext && {
+        track: upNext.track,
+        addedBy: this.nameOf(upNext.addedBy),
+        mine: upNext.addedBy.id === clientId,
+      },
+      // Le vote pour le morceau suivant se termine quand on l'envoie à Spotify.
+      voteClosesBeforeEndMs: PUSH_AHEAD_MS,
+      // Seulement de quoi savoir s'il a changé : la liste, trop longue pour partir à chaque mise à
+      // jour, se demande à part.
+      history: { count: past.length, latest: past.at(-1)?.playedAt ?? null },
       queue: this.sortedQueue().map(item => ({
         id: item.id,
         track: item.track,
@@ -131,6 +148,31 @@ export class Jam {
         canRemove: isHost || item.addedBy.id === clientId,
       })),
     }
+  }
+
+  /** Le morceau en cours ou en pause. La file vidée, Spotify reste arrêté sur le dernier : il est fini. */
+  current() {
+    const { nowPlaying, autoStart } = this.session
+    return !nowPlaying?.isPlaying && autoStart ? null : nowPlaying
+  }
+
+  /** Morceaux déjà passés, du plus ancien au plus récent. Celui en cours n'en fait pas encore partie. */
+  pastTracks() {
+    const { history, expected } = this.session
+    return !expected && sameTrack(history.at(-1)?.track, this.current()?.track) ? history.slice(0, -1) : history
+  }
+
+  /** L'historique pour une personne donnée, le plus récent d'abord. */
+  publicHistory(clientId) {
+    return this.pastTracks()
+      .map(entry => ({
+        id: entry.id,
+        track: entry.track,
+        addedBy: this.nameOf(entry.addedBy),
+        mine: entry.addedBy?.id === clientId,
+        playedAt: entry.playedAt,
+      }))
+      .reverse()
   }
 
   // -------------------------------------------------------------- actions des participants
@@ -151,7 +193,9 @@ export class Jam {
   }
 
   findItem(itemId) {
-    const item = this.session.queue.find(i => i.id === itemId)
+    const { queue, upNext } = this.session
+    if (upNext?.id === itemId) throw new HttpError(409, 'Trop tard, le vote est clos : ce morceau passe juste après.')
+    const item = queue.find(i => i.id === itemId)
     if (!item) throw new HttpError(404, 'Ce morceau n’est plus dans la file.')
     return item
   }
@@ -203,13 +247,15 @@ export class Jam {
     const { session } = this
     const guest = this.requireGuest(clientId)
     if (typeof uri !== 'string' || !uri) throw new HttpError(400, 'Morceau invalide.')
-    this.checkCanAdd(clientId, uri)
+    this.checkCanAdd(clientId, { uri })
     let track = this.knownTracks.get(uri)
     if (!track) {
       track = await this.askCatalog(() => this.provider.getTrack(uri))
       remember(this.knownTracks, uri, track, 3000)
-      this.checkCanAdd(clientId, uri) // la file a pu changer pendant l'appel à Spotify
     }
+    // Le même titre existe souvent en plusieurs exemplaires (single, album…), et la file a pu
+    // changer pendant l'appel à Spotify.
+    this.checkCanAdd(clientId, track)
 
     session.queue.push({ id: crypto.randomUUID(), track, addedBy: guest, addedAt: Date.now(), votes: new Set() })
     this.onChange()
@@ -219,13 +265,13 @@ export class Jam {
     if (remaining <= PUSH_AHEAD_MS) this.checkSoon()
   }
 
-  checkCanAdd(clientId, uri) {
+  checkCanAdd(clientId, track) {
     const { session } = this
-    if (session.queue.some(i => i.track.uri === uri) || session.upNext?.track.uri === uri) {
+    if (session.queue.some(i => sameTrack(i.track, track)) || sameTrack(session.upNext?.track, track)) {
       throw new HttpError(409, 'Ce morceau est déjà dans la file.')
     }
     const np = session.nowPlaying
-    if (np?.isPlaying && np.track.uri === uri) throw new HttpError(409, 'Ce morceau est en train de passer.')
+    if (np?.isPlaying && sameTrack(np.track, track)) throw new HttpError(409, 'Ce morceau est en train de passer.')
     if (clientId !== session.hostId) {
       const pending = session.queue.filter(i => i.addedBy.id === clientId).length
       if (pending >= this.maxTracksPerGuest) {
@@ -244,10 +290,12 @@ export class Jam {
     this.onChange()
   }
 
-  toggleVote(clientId, itemId) {
+  /** `wanted` : ce que la personne veut d'après son écran. Un second appui impatient n'annule donc pas le premier. */
+  toggleVote(clientId, itemId, wanted) {
     this.requireGuest(clientId)
     const { votes } = this.findItem(itemId)
-    if (!votes.delete(clientId)) votes.add(clientId)
+    if (wanted ?? !votes.has(clientId)) votes.add(clientId)
+    else votes.delete(clientId)
     this.onChange()
   }
 
@@ -302,6 +350,9 @@ export class Jam {
 
     await this.provider.play(item.track.uri, device.id)
     const now = Date.now()
+    // Remplacé avant que Spotify nous le montre (deux « passer » de suite) : on le note quand même.
+    const { expected, nowPlaying: np } = session
+    if (expected) this.recordTrack({ track: np.track, progressMs: now - np.at }, np.addedBy, true)
     session.queue = session.queue.filter(i => i !== item)
     session.nowPlaying = { track: item.track, addedBy: item.addedBy, isPlaying: true, progressMs: 0, at: now }
     session.player = { status: 'playing', device: device.name, message: null }
@@ -377,10 +428,12 @@ export class Jam {
     // On vient de demander un morceau : Spotify met parfois quelques secondes à le montrer.
     // D'ici là, sa réponse décrit encore l'ancien état et nous ferait lancer un morceau de trop.
     const { expected } = session
+    let launched = false // on vient de lancer ce morceau nous-mêmes, et il est bien parti
     if (expected) {
       const started = sameTrack(pb.track, expected.track) && (pb.isPlaying || pb.progressMs >= 1000)
       if (!started && now < expected.until) return 1500
       session.expected = null
+      launched = started && Boolean(expected.item)
       if (!started && !pb.isPlaying && expected.item) {
         // Jamais parti (enceinte éteinte…) : on remet le morceau dans la file, il sera retenté.
         expected.item.attempts = (expected.item.attempts ?? 0) + 1
@@ -412,6 +465,7 @@ export class Jam {
     session.lastPoll = pb.track && { track: pb.track, isPlaying: pb.isPlaying, remainingMs: remaining, at: now }
 
     const addedBy = await this.trackChange(pb, now)
+    if (pb.track && (pb.isPlaying || launched)) this.recordTrack(pb, addedBy, launched)
     session.nowPlaying = pb.track && {
       track: pb.track,
       addedBy,
@@ -464,7 +518,7 @@ export class Jam {
       first.pushTried = true
       if (!alreadySent) await this.provider.enqueue(first.track.uri)
       session.queue = session.queue.filter(i => i !== first)
-      session.upNext = { track: first.track, addedBy: first.addedBy, pushedAt: now }
+      session.upNext = { id: first.id, track: first.track, addedBy: first.addedBy, pushedAt: now }
     }
     this.onChange()
 
@@ -505,6 +559,17 @@ export class Jam {
       if (pending && !pending.some(track => sameTrack(track, upNext.track))) session.upNext = null
     }
     return null
+  }
+
+  /** Note dans l'historique le morceau qu'on entend, s'il vient de commencer. */
+  recordTrack(pb, addedBy, launched) {
+    const { history } = this.session
+    // Le même que le dernier noté : il continue, ou reprend après une pause. Sauf si on vient de le relancer.
+    if (!launched && sameTrack(history.at(-1)?.track, pb.track)) return
+    const lastAsked = history.findLast(entry => entry.addedBy)
+    if (!addedBy && lastAsked && Date.now() - lastAsked.playedAt > PARTY_OVER_MS) return
+    history.push({ id: crypto.randomUUID(), track: pb.track, addedBy, playedAt: Date.now() - pb.progressMs })
+    if (history.length > HISTORY_LIMIT) history.shift()
   }
 
   /** Avec « répéter » activé chez l'hôte, le même morceau tournerait en boucle. */

@@ -132,8 +132,15 @@ test('une soirée : connexion, invité, recherche, lecture automatique, temps r�
   assert.deepEqual([state.nowPlaying.track.uri, state.nowPlaying.addedBy], [found[0].uri, 'Ana'])
   assert.equal(spotify.requests.filter(r => r.route === 'PUT /v1/me/player/play').length, 1)
 
+  // L'hôte passe au morceau suivant : le premier rejoint l'historique.
+  assert.equal((await call('ana', 'POST', `${path}/queue`, { uri: found[1].uri })).status, 200)
+  await new Promise(resolve => setTimeout(resolve, 2000)) // le serveur vérifie que le premier est bien parti
+  assert.equal((await call('hote', 'POST', `${path}/player/skip`)).status, 200)
+  const history = await call('ana', 'GET', `${path}/history`)
+  assert.deepEqual(history.body.map(e => [e.track.uri, e.addedBy, e.mine]), [[found[0].uri, 'Ana', true]])
+
   // Rien de confidentiel ne part chez les invités.
-  const sent = JSON.stringify(messages)
+  const sent = JSON.stringify([messages, history.body])
   for (const secret of ['jeton-', 'renouvellement', 'compte-hote', 'hote---']) assert.ok(!sent.includes(secret), secret)
 })
 

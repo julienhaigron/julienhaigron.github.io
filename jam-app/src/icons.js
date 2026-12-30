@@ -15,8 +15,9 @@ import {
   mdiPlus,
   mdiQrcode,
   mdiSkipNext,
-  mdiStop,
+  mdiThumbUp,
   mdiThumbUpOutline,
+  mdiTimerOutline,
   mdiVolumeHigh,
 } from '@mdi/js'
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
@@ -44,8 +45,9 @@ export const icons = {
     add: mdiPlus,
     qrcode: mdiQrcode,
     skipNext: mdiSkipNext,
-    stop: mdiStop,
-    thumbUp: mdiThumbUpOutline,
+    timer: mdiTimerOutline,
+    voted: mdiThumbUp,
+    vote: mdiThumbUpOutline,
     volumeHigh: mdiVolumeHigh,
   },
 }

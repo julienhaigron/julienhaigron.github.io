@@ -89,9 +89,9 @@ function join() {
 </script>
 
 <template>
-  <v-container max-width="760" class="py-8">
-    <h1 class="text-headline-large font-weight-bold mb-2">La jam entre potes</h1>
-    <p class="text-body-large text-medium-emphasis mb-6">
+  <v-container max-width="1120" class="py-8">
+    <h1 class="display">La jam entre potes</h1>
+    <p class="lead quiet">
       Un seul compte Spotify Premium pour l’hôte, et tout le monde ajoute ses morceaux à la file depuis son
       téléphone.
     </p>
@@ -101,61 +101,95 @@ function join() {
       Spotify n’est pas encore branché : la lecture est simulée avec un petit catalogue de morceaux raccourcis.
     </v-alert>
 
-    <v-row>
-      <v-col cols="12" sm="6">
-        <v-card height="100%" class="d-flex flex-column" border>
-          <v-card-item prepend-icon="$crown" title="Je suis l’hôte" />
-          <v-card-text class="flex-grow-1">
-            <template v-if="running">
-              Ta session {{ running }} est toujours ouverte. En créer une nouvelle y mettra fin.
-            </template>
-            <template v-else-if="config?.demo">Crée une session de démo.</template>
-            <template v-else>Connecte ton compte Spotify Premium et crée une session.</template>
-          </v-card-text>
-          <v-card-actions class="flex-column align-stretch ga-2">
-            <v-btn v-if="running" color="primary" variant="flat" block @click="openSession(running)">
-              Reprendre la session {{ running }}
-            </v-btn>
-            <v-btn
-              color="primary"
-              :variant="running ? 'text' : 'flat'"
-              :disabled="!API_URL"
-              :loading="creating"
-              block
-              class="ms-0"
-              @click="create"
-            >
-              {{ running ? 'Créer une nouvelle session' : 'Créer une session' }}
-            </v-btn>
-          </v-card-actions>
-        </v-card>
-      </v-col>
+    <div class="choices">
+      <v-card class="choice">
+        <h2><v-icon icon="$crown" color="primary" size="28" /> Je suis l’hôte</h2>
+        <p class="quiet">
+          <template v-if="running">
+            Ta session {{ running }} est toujours ouverte. En créer une nouvelle y mettra fin.
+          </template>
+          <template v-else-if="config?.demo">Crée une session de démo.</template>
+          <template v-else>Connecte ton compte Spotify Premium et crée une session.</template>
+        </p>
+        <v-btn v-if="running" color="primary" variant="flat" height="48" block @click="openSession(running)">
+          Reprendre la session {{ running }}
+        </v-btn>
+        <v-btn
+          :color="running ? 'highlight' : 'primary'"
+          variant="flat"
+          height="48"
+          :disabled="!API_URL"
+          :loading="creating"
+          block
+          @click="create"
+        >
+          {{ running ? 'Créer une nouvelle session' : 'Créer une session' }}
+        </v-btn>
+      </v-card>
 
-      <v-col cols="12" sm="6">
-        <v-card height="100%" border>
-          <v-card-item prepend-icon="$accountGroup" title="Je suis invité" />
-          <v-form @submit.prevent="join">
-            <v-card-text>
-              <v-text-field
-                v-model="code"
-                label="Code de la session"
-                maxlength="4"
-                class="code-input"
-                autocomplete="off"
-                hide-details
-              />
-            </v-card-text>
-            <v-card-actions>
-              <v-btn type="submit" variant="tonal" color="primary" :disabled="!code.trim()" block>Rejoindre</v-btn>
-            </v-card-actions>
-          </v-form>
-        </v-card>
-      </v-col>
-    </v-row>
+      <v-card class="choice">
+        <h2><v-icon icon="$accountGroup" color="primary" size="28" /> Je suis invité</h2>
+        <p class="quiet">Scanne le QR code de l’hôte, ou tape le code de sa session.</p>
+        <v-form class="join" @submit.prevent="join">
+          <v-text-field
+            v-model="code"
+            label="Code"
+            maxlength="4"
+            class="code-input"
+            variant="solo-filled"
+            flat
+            density="comfortable"
+            autocomplete="off"
+            hide-details
+          />
+          <v-btn type="submit" variant="flat" color="primary" height="48" :disabled="!code.trim()">Rejoindre</v-btn>
+        </v-form>
+      </v-card>
+    </div>
   </v-container>
 </template>
 
 <style scoped>
+h1 {
+  font-size: clamp(2.125rem, 7vw, 3.25rem);
+}
+.lead {
+  max-width: 34em;
+  margin: 12px 0 28px;
+  font-size: 1.125rem;
+}
+.choices {
+  display: grid;
+  gap: 16px;
+}
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+}
+.choice h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+.choice p {
+  flex: 1;
+}
+.choice .v-btn {
+  flex: none;
+}
+.join {
+  display: flex;
+  gap: 8px;
+}
+@media (min-width: 720px) {
+  .choices {
+    grid-template-columns: 1fr 1fr;
+  }
+}
 .code-input :deep(input) {
   text-transform: uppercase;
   letter-spacing: 0.3em;

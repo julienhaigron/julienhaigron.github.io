@@ -8,6 +8,7 @@ const confirmEnd = ref(false)
 // Pendant qu'un ordre part vers Spotify, on bloque les boutons : un double clic sauterait un morceau.
 const busy = ref(null)
 async function command(name) {
+  if (busy.value) return
   busy.value = name
   await jam[name]()
   busy.value = null
@@ -15,23 +16,36 @@ async function command(name) {
 
 const deviceText = computed(() => {
   const { status, device } = state.value.player
-  if (status === 'playing') return `Lecture sur « ${device} »`
-  if (status === 'paused') return `En pause sur « ${device} »`
+  if (status === 'playing') return `Lecture sur «\u00a0${device}\u00a0»`
+  if (status === 'paused') return `En pause sur «\u00a0${device}\u00a0»`
   if (status === 'starting') return 'Connexion au lecteur…'
   return 'Aucun lecteur détecté'
 })
 </script>
 
 <template>
-  <v-card class="mb-4" color="primary" variant="tonal">
-    <v-card-item prepend-icon="$crown" title="Panneau de l’hôte" :subtitle="deviceText" />
-    <v-card-text v-if="state.player.message" class="pt-0">
-      <v-alert type="warning" variant="flat" density="compact" :text="state.player.message" />
-    </v-card-text>
-    <v-card-actions class="flex-wrap ga-2 px-4 pb-4">
+  <v-card class="pa-4">
+    <div class="d-flex align-center ga-3">
+      <v-icon icon="$crown" color="primary" />
+      <div class="flex-grow-1">
+        <h2 class="section-title">Panneau de l’hôte</h2>
+        <div class="device quiet">{{ deviceText }}</div>
+      </div>
+      <v-btn color="error" variant="text" @click="confirmEnd = true">Terminer</v-btn>
+    </div>
+    <v-alert
+      v-if="state.player.message"
+      type="warning"
+      variant="tonal"
+      density="compact"
+      class="mt-3"
+      :text="state.player.message"
+    />
+    <div class="commands">
       <v-btn
         color="primary"
         variant="flat"
+        height="48"
         prepend-icon="$play"
         :disabled="!state.queue.length || busy === 'skip'"
         :loading="busy === 'playFirst'"
@@ -40,7 +54,9 @@ const deviceText = computed(() => {
         Jouer le 1er
       </v-btn>
       <v-btn
-        variant="outlined"
+        variant="flat"
+        color="highlight"
+        height="48"
         prepend-icon="$skipNext"
         :disabled="busy === 'playFirst'"
         :loading="busy === 'skip'"
@@ -48,13 +64,11 @@ const deviceText = computed(() => {
       >
         Passer
       </v-btn>
-      <v-spacer />
-      <v-btn color="error" variant="text" prepend-icon="$stop" @click="confirmEnd = true">Terminer</v-btn>
-    </v-card-actions>
+    </div>
 
     <v-dialog v-model="confirmEnd" max-width="380">
       <v-card title="Terminer la session ?">
-        <v-card-text>Les invités seront déconnectés et la file sera perdue. La musique en cours continue.</v-card-text>
+        <v-card-text>Les invités seront déconnectés, la file et l’historique seront perdus. La musique en cours continue.</v-card-text>
         <v-card-actions>
           <v-spacer />
           <v-btn @click="confirmEnd = false">Annuler</v-btn>
@@ -64,3 +78,15 @@ const deviceText = computed(() => {
     </v-dialog>
   </v-card>
 </template>
+
+<style scoped>
+.device {
+  font-size: 0.9375rem;
+}
+.commands {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+</style>

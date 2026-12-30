@@ -1,4 +1,4 @@
-import { onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { api, openLiveSocket } from './api.js'
 
 const PING_EVERY_MS = 10_000
@@ -11,7 +11,7 @@ const SILENCE_LIMIT_MS = 25_000
 export function useJamSession(code) {
   const state = ref(null)
   const status = ref('loading') // loading | ready | unreachable | not_found | ended
-  const receivedAt = ref(0) // pour faire avancer la barre de progression entre deux mises à jour
+  const receivedAt = ref(0)
   const toast = ref(null)
   const path = `/sessions/${code}`
 
@@ -20,11 +20,28 @@ export function useJamSession(code) {
   let retryTimer = null
   let retries = 0
   let closed = false
+  let lastVoteAt = 0
 
   function receive(newState) {
     state.value = newState
-    receivedAt.value = Date.now()
+    receivedAt.value = now.value = Date.now()
   }
+
+  // Le serveur n'envoie la position que de temps en temps : on la fait avancer ici.
+  const now = ref(Date.now())
+  const clock = setInterval(() => (now.value = Date.now()), 500)
+  const progressMs = computed(() => {
+    const np = state.value?.nowPlaying
+    if (!np) return 0
+    const elapsed = np.isPlaying ? now.value - receivedAt.value : 0
+    return Math.min(np.track.durationMs, np.progressMs + elapsed)
+  })
+
+  /** Morceaux qu'il ne sert à rien d'ajouter : dans la file, ou en train de passer. */
+  const queuedUris = computed(() => {
+    const { queue, upNext, nowPlaying } = state.value
+    return new Set([...queue.map(item => item.track.uri), upNext?.track.uri, nowPlaying?.isPlaying && nowPlaying.track.uri])
+  })
 
   async function load() {
     clearTimeout(retryTimer)
@@ -105,6 +122,7 @@ export function useJamSession(code) {
 
   onBeforeUnmount(() => {
     closed = true
+    clearInterval(clock)
     clearInterval(pingTimer)
     clearTimeout(retryTimer)
     document.removeEventListener('visibilitychange', onVisible)
@@ -114,9 +132,12 @@ export function useJamSession(code) {
 
   /** Lance une action et affiche un message en cas d'erreur (ou de succès). Renvoie false en cas d'échec. */
   async function run(action, successMessage) {
+    const sentAt = Date.now()
     try {
       await action()
-      if (successMessage) toast.value = { text: successMessage, color: 'success' }
+      // L'effet arrive par la connexion temps réel : toujours rien une seconde après, c'est qu'elle est coupée.
+      setTimeout(() => receivedAt.value < sentAt && load(), 1000)
+      if (successMessage) toast.value = { text: successMessage, color: 'primary' }
       return true
     } catch (err) {
       toast.value = { text: err.message, color: 'error' }
@@ -130,21 +151,33 @@ export function useJamSession(code) {
     if (err.status === 404) load()
   }
 
+  /** Demande quelque chose au serveur ; l'erreur éventuelle est à afficher par le composant. */
+  function ask(subPath) {
+    return api(path + subPath).catch(err => {
+      checkStillExists(err)
+      throw err
+    })
+  }
+
   return {
     state,
     status,
-    receivedAt,
+    progressMs,
+    queuedUris,
     toast,
-    search: q =>
-      api(`${path}/search?q=${encodeURIComponent(q)}`).catch(err => {
-        checkStillExists(err)
-        throw err
-      }),
+    search: q => ask(`/search?q=${encodeURIComponent(q)}`),
+    loadHistory: () => ask('/history'),
     join: name => run(async () => receive(await api(`${path}/join`, { method: 'POST', body: { name } }))),
     add: track =>
       run(() => api(`${path}/queue`, { method: 'POST', body: { uri: track.uri } }), `« ${track.name} » ajouté à la file`),
     remove: item => run(() => api(`${path}/queue/${item.id}`, { method: 'DELETE' })),
-    vote: item => run(() => api(`${path}/queue/${item.id}/vote`, { method: 'POST' })),
+    vote: item => {
+      // Un double appui ne compte qu'une fois : le second tomberait sur la ligne qui a pris la place.
+      if (Date.now() - lastVoteAt < 500) return
+      lastVoteAt = Date.now()
+      // On envoie l'état voulu : rappuyer avant d'avoir vu le résultat ne retire donc pas le vote.
+      return run(() => api(`${path}/queue/${item.id}/vote`, { method: 'POST', body: { voted: !item.voted } }))
+    },
     playFirst: () => run(() => api(`${path}/player/play`, { method: 'POST' })),
     skip: () => run(() => api(`${path}/player/skip`, { method: 'POST' })),
     end: () => run(() => api(path, { method: 'DELETE' })),
