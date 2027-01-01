@@ -144,6 +144,57 @@ test('une soirée : connexion, invité, recherche, lecture automatique, temps r�
   for (const secret of ['jeton-', 'renouvellement', 'compte-hote', 'hote---']) assert.ok(!sent.includes(secret), secret)
 })
 
+test('le récap partagé survit à la session, et seul l’hôte peut le créer ou le supprimer', async () => {
+  spotify.playing = null // rien ne joue chez l'hôte : le premier morceau ajouté part tout de suite
+  const path = `/sessions/${(await login('hote')).body.code}`
+  const state = async () => (await call('ana', 'GET', path)).body
+  await call('ana', 'POST', `${path}/join`, { name: 'Ana' })
+  await call('ana', 'POST', `${path}/queue`, { uri: `spotify:track:${ID_A}` })
+  await until(async () => (await state()).nowPlaying?.track.uri === `spotify:track:${ID_A}`)
+  assert.equal((await state()).recapId, null)
+  assert.equal((await call('ana', 'POST', `${path}/recap`)).status, 403)
+
+  // Refusé tant que rien n'est passé, c'est-à-dire tant que Spotify n'a pas montré que le morceau est parti.
+  const { id } = await until(async () => {
+    const { status, body } = await call('hote', 'POST', `${path}/recap`)
+    return status === 200 ? body : assert.equal(status, 400)
+  })
+  assert.match(id, /^[\da-f-]{36}$/)
+  assert.equal((await call('hote', 'POST', `${path}/recap`)).body.id, id) // toujours le même lien
+  assert.equal((await state()).recapId, id)
+
+  // Un morceau de plus, puis la fin : le récap se complète tout seul.
+  await call('ana', 'POST', `${path}/queue`, { uri: `spotify:track:${ID_B}` })
+  await new Promise(resolve => setTimeout(resolve, 2000))
+  assert.equal((await call('hote', 'POST', `${path}/player/skip`)).status, 200)
+  await new Promise(resolve => setTimeout(resolve, 2000)) // le second aussi
+  assert.equal((await call('hote', 'DELETE', path)).status, 200)
+  assert.equal((await call('ana', 'GET', path)).status, 404)
+
+  const seen = await call('inconnu', 'GET', `/recaps/${id}`)
+  assert.equal(seen.status, 200)
+  const names = seen.body.entries.map(entry => entry.track.uri)
+  assert.deepEqual(names.slice(-2), [`spotify:track:${ID_A}`, `spotify:track:${ID_B}`])
+  assert.deepEqual([seen.body.hostName, seen.body.mine, seen.body.entries.at(-1).addedBy], ['Julie', false, 'Ana'])
+  for (const secret of ['hostId', 'jeton-', 'compte-hote']) assert.ok(!JSON.stringify(seen.body).includes(secret), secret)
+
+  assert.equal((await call('inconnu', 'DELETE', `/recaps/${id}`)).status, 403)
+  assert.equal((await call('hote', 'GET', `/recaps/${id}`)).body.mine, true)
+  assert.equal((await call('hote', 'DELETE', `/recaps/${id}`)).status, 200)
+  assert.equal((await call('inconnu', 'GET', `/recaps/${id}`)).status, 404)
+  assert.equal((await call('inconnu', 'GET', '/recaps/nimporte-quoi')).status, 404)
+})
+
+test('un récap supprimé pendant la soirée ne revient pas à la fin', async () => {
+  const path = `/sessions/${(await login('hote')).body.code}`
+  await until(async () => (await call('hote', 'GET', path)).body.nowPlaying)
+  const { id } = (await call('hote', 'POST', `${path}/recap`)).body
+  assert.equal((await call('hote', 'DELETE', `/recaps/${id}`)).status, 200)
+  assert.equal((await call('hote', 'GET', path)).body.recapId, null)
+  await call('hote', 'DELETE', path)
+  assert.equal((await call('hote', 'GET', `/recaps/${id}`)).status, 404)
+})
+
 test('une nouvelle session du même compte, depuis un autre appareil, met fin à la précédente', async () => {
   const first = (await login('pc')).body.code
   await call('ana', 'POST', `/sessions/${first}/join`, { name: 'Ana' })

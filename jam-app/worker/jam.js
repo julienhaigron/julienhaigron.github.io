@@ -42,6 +42,7 @@ export function newSession({ code, hostId, hostName, accountId = null, auth }) {
     upNext: null, // morceau déjà envoyé dans la file Spotify, qui passera juste après
     nowPlaying: null,
     history: [], // morceaux entendus depuis le début de la session, celui en cours compris
+    recapId: null, // récap partagé par l'hôte, rangé à part pour survivre à la session
     player: { status: 'starting', device: null, message: null },
     lastPoll: null,
     emptySeen: false, // la dernière réponse du lecteur était vide, en plein morceau
@@ -116,7 +117,7 @@ export class Jam {
     const isHost = clientId === session.hostId
     const { upNext } = session
     const np = this.current()
-    const past = this.pastTracks()
+    const past = this.pastTracks().filter(entry => !entry.hidden)
     return {
       code: session.code,
       hostName: session.hostName,
@@ -141,6 +142,7 @@ export class Jam {
       // Seulement de quoi savoir s'il a changé : la liste, trop longue pour partir à chaque mise à
       // jour, se demande à part.
       history: { count: past.length, latest: past.at(-1)?.playedAt ?? null },
+      recapId: session.recapId ?? null,
       queue: this.sortedQueue().map(item => ({
         id: item.id,
         track: item.track,
@@ -167,19 +169,31 @@ export class Jam {
 
   /** L'historique pour une personne donnée, le plus récent d'abord. */
   publicHistory(clientId) {
-    const { history } = this.session
     return this.pastTracks()
-      .map((entry, i) => ({
-        id: entry.id,
-        track: entry.track,
-        addedBy: this.nameOf(entry.addedBy),
-        mine: entry.addedBy?.id === clientId,
-        votes: entry.votes ?? 0,
-        playedAt: entry.playedAt,
-        // Un morceau passé avant la fin s'arrête quand le suivant commence.
-        playedMs: Math.max(0, Math.min(entry.track.durationMs, (history[i + 1]?.playedAt ?? Infinity) - entry.playedAt)),
-      }))
+      .filter(entry => !entry.hidden)
+      .map(entry => ({ id: entry.id, mine: entry.addedBy?.id === clientId, ...this.describe(entry) }))
       .reverse()
+  }
+
+  /** Un morceau de l'historique, tel que tout le monde le voit. */
+  describe(entry) {
+    const { history } = this.session
+    // Un morceau passé avant la fin s'arrête quand le suivant commence, même si celui-ci a été retiré.
+    const end = history[history.indexOf(entry) + 1]?.playedAt ?? Date.now()
+    return {
+      track: entry.track,
+      addedBy: this.nameOf(entry.addedBy) ?? null,
+      votes: entry.votes ?? 0,
+      playedAt: entry.playedAt,
+      playedMs: Math.max(0, Math.min(entry.track.durationMs, end - entry.playedAt)),
+    }
+  }
+
+  /** Le récap de la soirée, du premier au dernier morceau, celui en cours compris. */
+  recap() {
+    const { code, hostId, hostName, history } = this.session
+    const entries = history.filter(entry => !entry.hidden).map(entry => this.describe(entry))
+    return { code, hostId, hostName, entries }
   }
 
   // -------------------------------------------------------------- actions des participants
@@ -307,6 +321,16 @@ export class Jam {
   }
 
   // -------------------------------------------------------------- actions de l'hôte
+
+  /** Retire un morceau de l'historique et du récap : un essai, ou la musique du lendemain. */
+  hideFromHistory(clientId, entryId) {
+    this.requireHost(clientId)
+    const entry = this.pastTracks().find(e => e.id === entryId && !e.hidden)
+    if (!entry) throw new HttpError(404, 'Ce morceau n’est plus dans l’historique.')
+    // Seulement caché : il sert encore à savoir quand le morceau d'avant s'est arrêté.
+    entry.hidden = true
+    this.onChange()
+  }
 
   playFirst(clientId) {
     this.requireHost(clientId)

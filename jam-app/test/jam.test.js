@@ -252,6 +252,38 @@ test('l’historique retient les votes reçus et la durée vraiment entendue', a
   assert.deepEqual(heard(), [['a', 0, 200], ['c', 2, 20], ['b', 1, 200]])
 })
 
+test('un morceau retiré par l’hôte disparaît de l’historique et du récap, sans rallonger celui d’avant', async () => {
+  await jam.addTrack('ana', 't:a')
+  await jam.addTrack('bob', 't:b')
+  await run(10_000)
+  await jam.skip(HOST) // a est coupé
+  await jam.addTrack('ana', 't:c')
+  await run(300_000)
+  assert.deepEqual(past('ana'), [['b', 'Bob'], ['a', 'moi']])
+  const [b, a] = jam.publicHistory(HOST)
+  assert.ok(a.playedMs < 20_000)
+
+  assert.throws(() => jam.hideFromHistory('bob', b.id), { status: 403 })
+  jam.hideFromHistory(HOST, b.id)
+  assert.deepEqual(past('ana'), [['a', 'moi']])
+  assert.equal(jam.publicState('ana').history.count, 1)
+  assert.equal(jam.publicHistory(HOST)[0].playedMs, a.playedMs)
+  assert.deepEqual(jam.recap().entries.map(e => e.track.name), ['a', 'c'])
+  assert.throws(() => jam.hideFromHistory(HOST, b.id), { status: 404 })
+})
+
+test('le récap va du premier au dernier morceau, celui en cours compris, sans identité de navigateur', async () => {
+  await jam.addTrack('ana', 't:a')
+  await jam.addTrack('bob', 't:b')
+  await run(230_000)
+  assert.deepEqual(now(), ['b', 'Bob'])
+  const { hostName, entries } = jam.recap()
+  assert.equal(hostName, 'Hôte')
+  assert.deepEqual(entries.map(e => [e.track.name, e.addedBy]), [['a', 'Ana'], ['b', 'Bob']])
+  assert.ok(entries[1].playedMs > 10_000 && entries[1].playedMs < 60_000) // seulement ce qu'on a déjà entendu
+  assert.deepEqual(Object.keys(entries[0]).sort(), ['addedBy', 'playedAt', 'playedMs', 'track', 'votes'])
+})
+
 test('l’historique ne grossit pas sans fin, et une ancienne session sans historique s’ouvre', async () => {
   delete session.history
   jam = new Jam(session, jam)

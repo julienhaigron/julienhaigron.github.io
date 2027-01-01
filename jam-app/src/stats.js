@@ -36,6 +36,7 @@ export function sessionStats(entries) {
     playedMs: entries.reduce((sum, entry) => sum + entry.playedMs, 0),
     mostPlayed: leaders(all, 'plays', 2),
     mostVoted: leaders(all, 'votes', 1),
+    voted: all.filter(t => t.votes).sort((a, b) => b.votes - a.votes),
     // Passé une seule fois, un artiste n'est le préféré de personne.
     artists: ranked(artists).filter(artist => artist.value > 1),
     people: ranked(people),

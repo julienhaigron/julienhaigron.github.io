@@ -167,6 +167,9 @@ export function useJamSession(code) {
     toast,
     search: q => ask(`/search?q=${encodeURIComponent(q)}`),
     loadHistory: () => ask('/history'),
+    hideFromHistory: entry =>
+      run(() => api(`${path}/history/${entry.id}`, { method: 'DELETE' }), `« ${entry.track.name} » retiré de l’historique`),
+    saveRecap: () => run(async () => (state.value.recapId = (await api(`${path}/recap`, { method: 'POST' })).id)),
     join: name => run(async () => receive(await api(`${path}/join`, { method: 'POST', body: { name } }))),
     add: track =>
       run(() => api(`${path}/queue`, { method: 'POST', body: { uri: track.uri } }), `« ${track.name} » ajouté à la file`),

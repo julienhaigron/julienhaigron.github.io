@@ -4,6 +4,7 @@ import { computed, inject, ref } from 'vue'
 const jam = inject('jam')
 const state = computed(() => jam.state.value)
 const confirmEnd = ref(false)
+const keepRecap = ref(true)
 
 // Pendant qu'un ordre part vers Spotify, on bloque les boutons : un double clic sauterait un morceau.
 const busy = ref(null)
@@ -11,6 +12,16 @@ async function command(name) {
   if (busy.value) return
   busy.value = name
   await jam[name]()
+  busy.value = null
+}
+
+/** Le récap d'abord : une fois la session terminée, il n'y a plus rien à enregistrer. */
+async function end() {
+  if (busy.value) return
+  busy.value = 'end'
+  // Déjà partagé, le serveur le complète tout seul.
+  const toSave = keepRecap.value && state.value.history.count && !state.value.recapId
+  if (!toSave || (await jam.saveRecap())) await jam.end()
   busy.value = null
 }
 
@@ -68,11 +79,22 @@ const deviceText = computed(() => {
 
     <v-dialog v-model="confirmEnd" max-width="380">
       <v-card title="Terminer la session ?">
-        <v-card-text>Les invités seront déconnectés, la file et l’historique seront perdus. La musique en cours continue.</v-card-text>
+        <v-card-text>
+          <p>Les invités seront déconnectés et la file sera perdue. La musique en cours continue.</p>
+          <div v-if="state.recapId" class="mt-3">Le récap que tu as partagé reste en ligne.</div>
+          <v-checkbox
+            v-else-if="state.history.count"
+            v-model="keepRecap"
+            class="mt-2"
+            color="primary"
+            hide-details
+            label="Garder un récap à partager"
+          />
+        </v-card-text>
         <v-card-actions>
           <v-spacer />
           <v-btn @click="confirmEnd = false">Annuler</v-btn>
-          <v-btn color="error" variant="flat" @click="jam.end()">Terminer</v-btn>
+          <v-btn color="error" variant="flat" :loading="busy === 'end'" @click="end">Terminer</v-btn>
         </v-card-actions>
       </v-card>
     </v-dialog>

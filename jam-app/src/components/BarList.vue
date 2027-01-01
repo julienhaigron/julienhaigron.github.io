@@ -2,7 +2,7 @@
 // Un classement : un nom, sa valeur écrite, et une barre pour comparer d'un coup d'œil.
 defineProps({
   rows: { type: Array, required: true }, // { name, value }, du plus grand au plus petit
-  format: { type: Function, required: true }, // comment écrire la valeur
+  format: { type: Function, required: true }, // comment écrire la valeur (reçoit aussi la ligne entière)
 })
 </script>
 
@@ -10,7 +10,7 @@ defineProps({
   <ol class="bars">
     <li v-for="row in rows" :key="row.name">
       <span class="name">{{ row.name }}</span>
-      <span class="value">{{ format(row.value) }}</span>
+      <span class="value">{{ format(row.value, row) }}</span>
       <span v-if="rows.length > 1" class="bar" :style="{ width: `${(100 * row.value) / rows[0].value}%` }" />
     </li>
   </ol>

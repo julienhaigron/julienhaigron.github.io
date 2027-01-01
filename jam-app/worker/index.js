@@ -1,6 +1,7 @@
 import { HttpError, SpotifyError, describeError } from './errors.js'
 import { identify } from './identity.js'
 import { createSpotifyProvider, exchangeCode } from './providers/spotify.js'
+import { recapStub } from './recaps.js'
 
 export { JamSession } from './session.js'
 
@@ -84,6 +85,11 @@ async function handleApi(request, env, origin) {
 
   if (request.method === 'POST' && path === '/api/sessions') {
     return Response.json(await createSession(request, env, origin, clientId), { status: 201 })
+  }
+  const [, recapId] = /^\/api\/recaps\/([\da-f-]{36})$/.exec(path) ?? []
+  if (recapId) {
+    const { status, body } = await recapStub(env, recapId).handleRecap({ method: request.method, clientId })
+    return Response.json(body, { status })
   }
   if (!code) throw new HttpError(404, 'Route inconnue.')
 

@@ -15,10 +15,12 @@ import {
   mdiPlay,
   mdiPlus,
   mdiQrcode,
+  mdiShareVariant,
   mdiSkipNext,
   mdiThumbUp,
   mdiThumbUpOutline,
   mdiTimerOutline,
+  mdiTrayArrowDown,
   mdiVolumeHigh,
 } from '@mdi/js'
 import { aliases, mdi } from 'vuetify/iconsets/mdi-svg'
@@ -45,6 +47,8 @@ export const icons = {
     play: mdiPlay,
     add: mdiPlus,
     qrcode: mdiQrcode,
+    share: mdiShareVariant,
+    download: mdiTrayArrowDown,
     skipNext: mdiSkipNext,
     stats: mdiChartBar,
     timer: mdiTimerOutline,

@@ -3,8 +3,10 @@ import { HttpError, describeError } from './errors.js'
 import { identify } from './identity.js'
 import { Jam, newSession } from './jam.js'
 import { createProvider } from './providers/index.js'
+import { RECAP_TTL_MS, recapStub } from './recaps.js'
 
 const GONE = 'Session introuvable : elle est peut-être terminée.'
+const RECAP_GONE = 'Ce récap n’existe pas ou a été supprimé.'
 
 /**
  * Une session de jam hébergée par Cloudflare : sauvegarde les données, garde les connexions
@@ -67,8 +69,50 @@ export class JamSession extends DurableObject {
     return previous ?? null
   }
 
+  // -------------------------------------------------------------- récap à partager
+
+  /** Crée le récap, ou le met à jour : la session garde toujours le même lien. */
+  async saveRecap() {
+    const { jam } = this
+    const recap = jam.recap()
+    const id = jam.session.recapId ?? crypto.randomUUID()
+    await recapStub(this.env, id).writeRecap({ id, ...recap })
+    jam.session.recapId = id
+    jam.onChange()
+    return { id }
+  }
+
+  /** L'hôte a supprimé le récap : la session ne doit pas le recréer en se terminant. */
+  async forgetRecap(id) {
+    if (this.jam?.session.recapId !== id) return
+    this.jam.session.recapId = null
+    this.jam.onChange()
+  }
+
+  /** Utilisé sur un objet à part, un par récap. */
+  async writeRecap(recap) {
+    await this.ctx.storage.put('recap', recap)
+    await this.ctx.storage.setAlarm(Date.now() + RECAP_TTL_MS)
+  }
+
+  /** Sur ce même objet : lit ou supprime le récap. */
+  async handleRecap({ method, clientId }) {
+    const recap = await this.ctx.storage.get('recap')
+    if (!recap) return { status: 404, body: { error: RECAP_GONE } }
+    const { id, code, hostId, ...shown } = recap
+    const mine = hostId === clientId
+    if (method === 'GET') return { status: 200, body: { ...shown, mine } }
+    if (method !== 'DELETE') return { status: 404, body: { error: 'Route inconnue.' } }
+    if (!mine) return { status: 403, body: { error: 'Seul l’hôte peut faire ça.' } }
+    await this.env.JAM_SESSIONS.get(this.env.JAM_SESSIONS.idFromName(code)).forgetRecap(id)
+    await this.ctx.storage.deleteAlarm()
+    await this.ctx.storage.deleteAll()
+    return { status: 200, body: null }
+  }
+
   async alarm() {
-    if (!this.jam) return
+    // Un récap arrivé au bout de sa durée de vie.
+    if (!this.jam) return this.ctx.storage.deleteAll()
     // La page de l'hôte restée ouverte pendant la soirée compte comme une visite.
     const { hostId, queue, nowPlaying } = this.jam.session
     const active = queue.length > 0 || nowPlaying?.isPlaying
@@ -78,6 +122,8 @@ export class JamSession extends DurableObject {
   }
 
   async end() {
+    // Le récap déjà partagé doit montrer la soirée jusqu'au bout. S'il échoue, on termine quand même.
+    if (this.jam?.session.recapId) await this.saveRecap().catch(console.error)
     this.jam = null
     for (const ws of this.ctx.getWebSockets()) {
       try {
@@ -113,6 +159,13 @@ export class JamSession extends DurableObject {
     if (itemId && method === 'POST' && vote) return jam.toggleVote(clientId, itemId, body?.voted)
     if (itemId && method === 'DELETE' && !vote) return jam.removeTrack(clientId, itemId)
 
+    const [, entryId] = /^history\/([\w-]+)$/.exec(path) ?? []
+    if (entryId && method === 'DELETE') {
+      jam.hideFromHistory(clientId, entryId)
+      if (jam.session.recapId) await this.saveRecap()
+      return
+    }
+
     switch (`${method} ${path}`) {
       case 'GET ':
         return jam.publicState(clientId)
@@ -126,6 +179,10 @@ export class JamSession extends DurableObject {
         return jam.search(clientId, query)
       case 'GET history':
         return jam.publicHistory(clientId)
+      case 'POST recap':
+        jam.requireHost(clientId)
+        if (!jam.recap().entries.length) throw new HttpError(400, 'Aucun morceau n’est encore passé.')
+        return this.saveRecap()
       case 'POST queue':
         return jam.addTrack(clientId, body?.uri)
       case 'POST player/play':

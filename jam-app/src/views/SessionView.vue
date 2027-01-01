@@ -53,6 +53,9 @@ const guestsText = computed(() => {
       "
     >
       <template #actions>
+        <v-btn v-if="status === 'ended' && state?.recapId" :to="`/recap/${state.recapId}`" color="primary" variant="flat">
+          Voir le récap
+        </v-btn>
         <v-btn to="/" color="primary" variant="tonal">Retour à l’accueil</v-btn>
       </template>
     </v-empty-state>
